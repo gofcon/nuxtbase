@@ -23,6 +23,16 @@ export interface PagePanelOptions {
    * - 함수: () => import('~/components/KicsDetail.vue')
    */
   component?: string | (() => Promise<Component | { default: Component }>)
+  /**
+   * 이 페이지에 들어올 때의 크기 (단위는 app.config 의 sizeUnit)
+   * - 이 페이지에서 드래그로 바꾼 크기는 cookie 에 저장하지 않음
+   * - size 가 없는 페이지로 가면 cookie 의 원래 크기로 돌아감
+   */
+  size?: number
+  /** 이 페이지에서만 쓰는 최소 크기 (없으면 app.config) */
+  minSize?: number
+  /** 이 페이지에서만 쓰는 최대 크기 (없으면 app.config) */
+  maxSize?: number
 }
 
 export type PagePanels = Partial<Record<PanelId, false | PagePanelOptions>>
@@ -51,18 +61,30 @@ export function savePanelState(id: PanelId, patch: NonNullable<PanelCookie[Panel
 type PanelConfig = ReturnType<typeof useAppConfig>['panels']
 
 /**
- * app.config 의 panels 에 cookie 의 마지막 크기를 반영한 설정
- * - defaultSize: 마지막 크기 (단위가 같고 min~max 범위일 때만, 아니면 app.config 값) → 펼칠 때 돌아갈 크기
+ * app.config 의 panels 에 페이지 설정과 cookie 의 마지막 크기를 반영한 설정
+ * - minSize / maxSize: 페이지 설정이 있으면 그 값
+ * - defaultSize: 페이지 size → cookie 의 마지막 크기(단위가 같고 min~max 범위일 때만) → app.config 순서
+ *   → 펼칠 때 돌아갈 크기
  * - initialSize: 첫 렌더 크기 (접힌 상태면 0)
  */
-export function resolvePanelSpecs(config: PanelConfig, cookie: PanelCookie, collapsed: Partial<Record<PanelId, boolean>>) {
+export function resolvePanelSpecs(
+  config: PanelConfig,
+  cookie: PanelCookie,
+  collapsed: Partial<Record<PanelId, boolean>>,
+  page: PagePanels = {}
+) {
   function spec<T extends { sizeUnit: PanelSizeUnit, defaultSize: number, minSize: number, maxSize: number }>(id: PanelId, panel: T) {
+    const option = page[id] || undefined
+    const minSize = option?.minSize ?? panel.minSize
+    const maxSize = option?.maxSize ?? panel.maxSize
+    const clamp = (value: number) => Math.min(maxSize, Math.max(minSize, value))
     const saved = cookie[id]
-    const size = saved?.size != null && saved.unit === panel.sizeUnit
-      && saved.size >= panel.minSize && saved.size <= panel.maxSize
-      ? saved.size
-      : panel.defaultSize
-    return { ...panel, defaultSize: size, initialSize: collapsed[id] ? 0 : size }
+    const size = option?.size != null
+      ? clamp(option.size)
+      : saved?.size != null && saved.unit === panel.sizeUnit && saved.size >= minSize && saved.size <= maxSize
+        ? saved.size
+        : clamp(panel.defaultSize)
+    return { ...panel, minSize, maxSize, defaultSize: size, initialSize: collapsed[id] ? 0 : size }
   }
 
   return {
@@ -72,14 +94,14 @@ export function resolvePanelSpecs(config: PanelConfig, cookie: PanelCookie, coll
   }
 }
 
-/** 현재 상태(cookie 크기 + 접힘) 기준 패널 설정. layout 이 splitter 를 만들 때 사용 */
+/** 현재 상태(페이지 설정 + cookie 크기 + 접힘) 기준 패널 설정 */
 export function usePanelSpecs() {
   const { leftCollapsed, rightCollapsed, bottomCollapsed } = useAppPanels()
   return resolvePanelSpecs(useAppConfig().panels, usePanelCookie().value, {
     left: leftCollapsed.value,
     right: rightCollapsed.value,
     bottom: bottomCollapsed.value
-  })
+  }, usePagePanels().options())
 }
 
 const asyncPanelComponents = new WeakMap<object, Component>()
@@ -92,7 +114,9 @@ export function usePagePanels() {
   const { panels } = useAppConfig()
   const route = useRouter().currentRoute
 
-  const option = (id: PanelId) => (route.value.meta.panels as PagePanels | undefined)?.[id]
+  /** 현재 페이지의 panels 설정 전체 */
+  const options = (): PagePanels => (route.value.meta.panels as PagePanels | undefined) ?? {}
+  const option = (id: PanelId) => options()[id]
 
   /** app.config 에서 켜져 있고, 페이지가 false 로 끄지 않았으면 true */
   const enabled = (id: PanelId) => panels[id].enabled && option(id) !== false
@@ -117,7 +141,19 @@ export function usePagePanels() {
     return async
   }
 
-  return { enabled, open, component }
+  /** 페이지가 지정한 크기 (없으면 undefined) */
+  const size = (id: PanelId) => {
+    const value = option(id)
+    return value ? value.size : undefined
+  }
+
+  /** 크기 관련 설정이 바뀌었는지 비교하는 값 (화면 이동 시 layout 이 크기를 다시 계산) */
+  const sizeKey = () => PANEL_IDS.map((id) => {
+    const value = option(id)
+    return value ? `${value.size ?? ''}/${value.minSize ?? ''}/${value.maxSize ?? ''}` : ''
+  }).join('|')
+
+  return { options, enabled, open, component, size, sizeKey }
 }
 
 /**
@@ -171,7 +207,7 @@ export function useAppPanels() {
    * - 측정 전: 마지막 크기(cookie) 또는 app.config 의 defaultSize 를 단위 그대로 사용 ('%' 면 header 폭 대비 %)
    *   → header 와 splitter 가 모두 full width 라 서버/클라이언트 첫 렌더 위치가 같아 튀지 않음
    */
-  const leftSpec = resolvePanelSpecs(useAppConfig().panels, cookie.value, {}).left
+  const leftSpec = resolvePanelSpecs(useAppConfig().panels, cookie.value, {}, page.options()).left
   const leftBoundary = computed(() => {
     if (leftWidth.value != null) return `${leftWidth.value}px`
     const { defaultSize, sizeUnit } = leftSpec

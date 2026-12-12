@@ -90,7 +90,7 @@ definePageMeta({
   layout: 'workspace',
   panels: {
     left: { open: false },                // 들어올 때 닫힌 상태
-    right: { component: 'KicsDetail' },   // 내용 지정 (전역 컴포넌트 이름)
+    right: { component: 'KicsDetail', size: 480, maxSize: 640 },  // 내용, 크기 지정
     bottom: false                         // 이 페이지에서 패널과 컨트롤러 없앰
   }
 })
@@ -98,6 +98,8 @@ definePageMeta({
 
 - `open`: 들어올 때 열림 / 닫힘. 이 페이지에서 사용자가 바꾼 상태는 cookie 에 저장하지 않고, `open` 이 없는 페이지로 가면 원래 상태로 돌아갑니다.
 - `component`: 전역 컴포넌트 이름(`app/components/global/` 또는 `*.global.vue`) 또는 `() => import('~/components/KicsDetail.vue')`. 없으면 `AppLeftPanel` / `AppRightPanel` / `AppBottomPanel`.
+- `size`: 들어올 때 크기 (단위는 `app.config` 의 `sizeUnit`). 이 페이지에서 드래그로 바꾼 크기는 cookie 에 저장하지 않고, `size` 가 없는 페이지로 가면 원래 크기로 돌아갑니다.
+- `minSize` / `maxSize`: 이 페이지에서만 쓰는 드래그 범위. 없으면 `app.config` 값입니다.
 - `false`: 패널, header 컨트롤러, 단축키가 모두 빠집니다.
 
 ### 컴포넌트 / layout / composable

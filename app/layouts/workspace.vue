@@ -35,11 +35,14 @@ const currentSpecs = () => resolvePanelSpecs(appConfig.panels, cookie.value, {
   left: leftCollapsed.value,
   right: rightCollapsed.value,
   bottom: bottomCollapsed.value
-})
+}, page.options())
 const panels = shallowRef(currentSpecs())
 const initialSizes = panelInitVars({ left: panels.value.left, right: panels.value.right, bottom: panels.value.bottom })
 const enabledKey = computed(() => `${+enabled.value.left}${+enabled.value.right}${+enabled.value.bottom}`)
-watch(enabledKey, () => {
+// 화면 이동 시 다시 계산 (켜진 패널, 페이지 크기 설정, cookie 크기)
+// - 켜진 패널이 바뀌면 splitter 를 다시 만들고(key), 아니면 useSplitterPanels 가 새 크기로 맞춤
+const currentRoute = useRouter().currentRoute
+watch(() => `${enabledKey.value}:${page.sizeKey()}:${currentRoute.value.path}`, () => {
   panels.value = currentSpecs()
 }, { flush: 'sync' })
 

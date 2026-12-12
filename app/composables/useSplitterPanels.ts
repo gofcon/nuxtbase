@@ -143,6 +143,16 @@ export function useSplitterPanels(options: {
       // 페이지가 열림 상태를 지정한 경우는 저장하지 않음 → 다른 페이지로 가면 원래 상태로 돌아감
       if (page.open(id as PanelId) === undefined) savePanelState(id as PanelId, { collapsed: v })
     })
+
+    // 화면 이동 시 그 페이지의 크기(페이지 size 또는 cookie 크기)로 맞춤
+    // - layout 이 화면 이동 때만 크기 설정을 다시 계산(새 객체)하므로 드래그 중에는 동작하지 않음
+    // - 페이지 size 로 드래그해 둔 크기가 다음 페이지에 남지 않도록 값이 같아도 다시 맞춤
+    watch(() => panelsOf()[id]?.spec, (spec) => {
+      restoreSize[id] = null
+      const target = panelOf(id)
+      if (!spec || !target || !layoutReady.value || panelsOf()[id]?.collapsed.value) return
+      if (Math.abs(currentSize(id) - spec.defaultSize) > 0.5) target.resize(spec.defaultSize)
+    })
   }
 
   // ---- USplitter 이벤트 핸들러 ----
@@ -153,6 +163,8 @@ export function useSplitterPanels(options: {
     const items = options.items()
     for (const [id, panel] of Object.entries(panelsOf())) {
       if (!panel || panel.collapsed.value) continue
+      // 페이지가 크기를 지정한 경우는 저장하지 않음 → 다른 페이지로 가면 원래 크기로 돌아감
+      if (page.size(id as PanelId) !== undefined) continue
       const size = layout[items.findIndex(item => item.id === id)]
       if (size == null || !isUsableSize(id, size)) continue
       const rounded = Math.round(size * 10) / 10
