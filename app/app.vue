@@ -13,6 +13,7 @@ const route = useRoute()
     <div class="flex min-h-dvh flex-col has-data-app-fixed:h-dvh">
       <AppHeader v-if="route.meta.header !== false" />
 
+      <!-- min-h-0: UMain 기본 min-h(100vh - header)를 없애고 flex-1 로 남은 높이만 채움 (footer 만큼 넘치지 않게) -->
       <UMain class="flex min-h-0 flex-1 flex-col">
         <NuxtLayout>
           <NuxtPage />

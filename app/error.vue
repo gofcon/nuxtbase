@@ -27,7 +27,8 @@ const detail = import.meta.dev ? props.error.message : undefined
     <div class="flex min-h-dvh flex-col">
       <AppHeader :controllers="false" />
 
-      <UMain class="flex flex-1 items-center justify-center p-6">
+      <!-- min-h-0: UMain 기본 min-h(100vh - header)를 없애고 flex-1 로 남은 높이만 채움 (footer 만큼 넘치지 않게) -->
+      <UMain class="flex min-h-0 flex-1 items-center justify-center p-6">
         <div class="flex max-w-md flex-col items-center gap-4 text-center">
           <p class="text-6xl font-bold text-(color:--ui-color-gof-500) dark:text-(color:--ui-color-gof-300)">
             {{ error.statusCode }}
