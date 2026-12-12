@@ -18,7 +18,6 @@ const {
   isDesktop, leftCollapsed, rightCollapsed, bottomCollapsed,
   leftOpen, rightOpen, bottomOpen, bottomActive, bottomVisible, toggleBottom
 } = useAppPanels()
-useAppShell()
 
 // app.config 의 panels + cookie 의 마지막 크기/접힘 (usePanelSpecs)
 const panels = usePanelSpecs()
@@ -43,6 +42,8 @@ const outer = useSplitterPanels({
     left: panels.left.enabled ? { spec: panels.left, collapsed: leftCollapsed } : undefined
   }
 })
+
+useAppShell({ leftSplitterKey: () => outer.splitterKey.value })
 
 const outerItems = computed<SplitterItem[]>(() => {
   const pin = (cls: string) => outer.layoutReady.value ? undefined : cls

@@ -4,7 +4,10 @@
  * - left 패널(id="left") 실제 폭 측정 → header 의 left 컨트롤러가 경계선 위치를 따라감
  * - 단축키 (VS Code 와 동일): Ctrl+B = left, Ctrl+Alt+B = right, Ctrl+J = bottom(workspace)
  */
-export function useAppShell() {
+export function useAppShell(options: {
+  /** left 패널이 든 splitter 의 key (splitter 를 다시 만들면 #left 요소가 바뀌므로 관찰 재연결) */
+  leftSplitterKey?: () => number
+} = {}) {
   const {
     isDesktop, leftOpen, rightOpen, bottomOpen, bottomActive, leftWidth,
     toggleLeft, toggleRight, toggleBottom
@@ -37,8 +40,9 @@ export function useAppShell() {
     leftObserver.observe(el)
   }
 
-  // desktop ↔ mobile 전환 시 splitter 가 다시 렌더링되므로 재연결
+  // desktop ↔ mobile 전환, splitter 재생성 시 #left 요소가 바뀌므로 재연결
   watch(isDesktop, () => nextTick(observeLeftPanel))
+  if (options.leftSplitterKey) watch(options.leftSplitterKey, () => nextTick(observeLeftPanel))
   onMounted(observeLeftPanel)
   onBeforeUnmount(() => leftObserver?.disconnect())
 

@@ -3,7 +3,6 @@ import type { SplitterItem } from '@nuxt/ui'
 
 // default layout: left | main | right
 const { isDesktop, leftCollapsed, rightCollapsed, leftOpen, rightOpen } = useAppPanels()
-useAppShell()
 
 // app.config 의 panels + cookie 의 마지막 크기/접힘 (usePanelSpecs)
 const panels = usePanelSpecs()
@@ -20,6 +19,8 @@ const group = useSplitterPanels({
     right: panels.right.enabled ? { spec: panels.right, collapsed: rightCollapsed } : undefined
   }
 })
+
+useAppShell({ leftSplitterKey: () => group.splitterKey.value })
 
 // 패널 구성 (app.config 의 enabled 로 on/off). 측정 전에는 PANEL_PIN_CLASS 로 크기 고정
 const items = computed<SplitterItem[]>(() => {
