@@ -122,6 +122,20 @@
   }
 }
 
+/*
+ * 고정 패널 layout(default / workspace, data-app-fixed)에서는 문서 자체가 스크롤되지 않게 막음
+ * - 화면 골격은 h-dvh 로 딱 맞지만, body 끝에 붙는 요소(Nuxt DevTools 등)가 뷰포트 밖으로 나가면
+ *   문서 스크롤 바가 생겨 영역 스크롤 바와 이중으로 보임
+ * - landing 처럼 data-app-fixed 가 없는 페이지는 그대로 문서 스크롤
+ */
+@layer base {
+  html:has([data-app-fixed]),
+  body:has([data-app-fixed]) {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
 /* @layer base {
   button:not(:disabled),
   [role="button"]:not(:disabled) {

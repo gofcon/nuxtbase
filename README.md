@@ -75,7 +75,11 @@ sidebar 메뉴는 배열의 배열이면 그룹 사이에 구분선, `{ "type": 
 </ClientOnly>
 ```
 
-앱에서 `app.vue` 를 덮어쓰면 `useSiteHead()` 를 호출해야 기본 head / SEO 가 유지됩니다.
+앱에서는 `app.vue` 를 덮어쓰지 않는 것을 권장합니다. 덮어쓰면 layer 의 `app.vue` 수정이 반영되지 않습니다.
+
+- 공통 모달·확인 창 등 앱 전체에 한 번 두는 요소: `app/components/AppOverlays.vue` 로 덮어씁니다 (`UApp` 안에서 그려짐).
+- 앱 시작 시 동작(route 감시 등): `app/plugins/` 의 plugin 으로 둡니다.
+- 그래도 `app.vue` 를 덮어쓴다면 `useSiteHead()` 호출과 UMain 의 `min-h-0` 를 유지해야 합니다.
 
 ### 페이지별 패널 (`definePageMeta({ panels })`)
 
