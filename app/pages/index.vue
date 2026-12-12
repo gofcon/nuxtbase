@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: 'landing' })
+
 const scripts = [{
   command: 'pnpm dev',
   description: 'Start the dev server'

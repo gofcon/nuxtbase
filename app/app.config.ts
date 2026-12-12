@@ -10,12 +10,29 @@ export default defineAppConfig({
   // 이 layer 를 사용하는 앱에서 app.config.ts 로 덮어쓰면 됨
   site: {
     name: 'nuxtbase',
-    logo: '/images/gof-logo.png'
+    logo: '/images/gof-logo.png',
+    // 기본 SEO (페이지에서 useSeoMeta 로 덮어씀). 페이지 제목은 '<페이지 제목> | <name>'
+    description: 'GOF Nuxt base layer',
+    // 링크 공유 미리보기 이미지 (public 경로)
+    ogImage: '/android-chrome-512x512.png',
+    // html lang, og:locale
+    lang: 'ko',
+    // 모바일 브라우저 주소창 색 (gof-500)
+    themeColor: '#505f6d'
   },
 
   header: {
     // header 를 화면 전체 폭으로 (false 면 --ui-container 폭)
     fullWidth: true
+  },
+
+  // 로그인 (Better Auth + Google)
+  // - 로그인이 필요한 페이지: definePageMeta({ auth: true })
+  auth: {
+    // 로그인 페이지 경로
+    loginPath: '/login',
+    // 로그인 후 이동할 기본 경로 (로그인 전 페이지가 있으면 그 페이지로)
+    home: '/'
   },
 
   // 메뉴 데이터는 app/data/menus/*.json (useMenu). 경로 변경은 nuxt.config 의 menus 에서

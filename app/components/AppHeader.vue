@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   /** 없으면 app/data/menus/header.json 메뉴 사용 */
   items?: NavigationMenuItem[]
-}>()
+  /** left/right 패널 컨트롤러 표시 (패널이 없는 layout 은 false) */
+  controllers?: boolean
+}>(), {
+  items: undefined,
+  controllers: true
+})
 
 const appConfig = useAppConfig()
 // 메뉴 데이터: app/data/menus/header.json (useMenu)
@@ -103,7 +108,7 @@ const controllerLeft = computed(() => maxLeft.value == null
 
       <!-- left 패널 컨트롤러 (MyHeader #collapse 참조) -->
       <UTooltip
-        v-if="appConfig.panels.left.enabled"
+        v-if="controllers && appConfig.panels.left.enabled"
         :text="leftVisible ? 'Hide left panel' : 'Show left panel'"
         :kbds="['meta', 'B']"
       >
@@ -153,17 +158,11 @@ const controllerLeft = computed(() => maxLeft.value == null
 
       <UColorModeButton />
 
-      <UButton
-        icon="i-lucide-user"
-        color="neutral"
-        variant="ghost"
-        to="/login"
-        aria-label="Login"
-      />
+      <AppUserMenu />
 
       <!-- right 패널 컨트롤러: left 와 대칭 (header 오른쪽 끝) -->
       <UTooltip
-        v-if="appConfig.panels.right.enabled"
+        v-if="controllers && appConfig.panels.right.enabled"
         :text="rightVisible ? 'Hide right panel' : 'Show right panel'"
         :kbds="['meta', 'alt', 'B']"
       >
