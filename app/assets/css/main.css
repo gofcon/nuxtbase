@@ -1,0 +1,189 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-sans: "Public Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-green-50: #effdf5;
+  --color-green-100: #d9fbe8;
+  --color-green-200: #b3f5d1;
+  --color-green-300: #75edae;
+  --color-green-400: #00dc82;
+  --color-green-500: #00c16a;
+  --color-green-600: #00a155;
+  --color-green-700: #007f45;
+  --color-green-800: #016538;
+  --color-green-900: #0a5331;
+  --color-green-950: #052e16;
+
+  /* gof: 회사 고유색 (기준 #505f6d = 로고 배경색, 500 단계) */
+  --color-gof-50: #f4f7fb;
+  --color-gof-100: #e6ecf2;
+  --color-gof-200: #cfd9e2;
+  --color-gof-300: #afbcc9;
+  --color-gof-400: #7e8e9d;
+  --color-gof-500: #505f6d;
+  --color-gof-600: #3f4e5b;
+  --color-gof-700: #313f4b;
+  --color-gof-800: #232f3a;
+  --color-gof-900: #17222c;
+  --color-gof-950: #09131b;
+}
+
+/*
+ * gof header 전용 스코프 테마 (light / dark 공통)
+ * - header 요소에 Nuxt UI 디자인 토큰(--ui-*)을 재정의해서
+ *   안에 들어가는 NavigationMenu, Button(ghost/neutral), Separator 등이
+ *   별도 class 없이 gof 배경에 맞는 명도/채도로 자동 표시되게 함
+ * - 대비(WCAG, 배경 #505f6d 기준): white 6.6 / gof-100 5.5 / gof-200 4.6 / gof-300 3.4
+ */
+@utility gof-header {
+  --gof-header-bg: var(--color-gof-500);
+
+  /* 배경: 흰색을 섞어 한 단계씩 밝게 (hover = elevated/50, active = elevated) */
+  --ui-bg: var(--gof-header-bg);
+  --ui-bg-muted: color-mix(in oklab, #fff 6%, var(--gof-header-bg));
+  --ui-bg-elevated: color-mix(in oklab, #fff 12%, var(--gof-header-bg));
+  --ui-bg-accented: color-mix(in oklab, #fff 20%, var(--gof-header-bg));
+  --ui-bg-inverted: #fff;
+
+  /* 텍스트: 같은 hue 의 밝은 단계 사용 → 회색빛이 아닌 푸른 기운 유지 */
+  --ui-text-dimmed: var(--color-gof-300); /* 3.4:1 아이콘/보조용 */
+  --ui-text-muted: var(--color-gof-200); /* 4.6:1 비활성 메뉴 */
+  --ui-text-toned: var(--color-gof-100); /* 5.5:1 */
+  --ui-text: var(--color-gof-50); /* 6.1:1 */
+  --ui-text-highlighted: #fff; /* 6.6:1 활성/hover 메뉴 */
+  --ui-text-inverted: var(--color-gof-900);
+
+  /* 테두리 */
+  --ui-border: color-mix(in oklab, #fff 14%, var(--gof-header-bg));
+  --ui-border-muted: color-mix(in oklab, #fff 8%, var(--gof-header-bg));
+  --ui-border-accented: color-mix(in oklab, #fff 24%, var(--gof-header-bg));
+  --ui-border-inverted: #fff;
+
+  /* primary(green-500)는 gof 위 대비 2.8 → header 안에서는 300(4.5:1) 사용 */
+  --ui-primary: var(--ui-color-primary-300);
+
+  color-scheme: dark;
+}
+
+/*
+ * gof header 안 NavigationMenu 팝업(viewport) 테마 (light / dark 별도)
+ * - 팝업은 header DOM 안에 렌더링되어 gof-header 토큰을 상속하므로 여기서 다시 지정
+ * - light: 흰 배경 + gof 계열 텍스트 / dark: gof-900 배경 + gof 밝은 단계 텍스트
+ */
+@utility gof-popup {
+  --ui-bg: #fff;
+  --ui-bg-muted: var(--color-gof-50);
+  --ui-bg-elevated: var(--color-gof-100); /* hover = 50%, active = 100% */
+  --ui-bg-accented: var(--color-gof-200);
+  --ui-bg-inverted: var(--color-gof-900);
+
+  --ui-text-dimmed: var(--color-gof-400);
+  --ui-text-muted: var(--color-gof-500); /* 설명 텍스트 6.4:1 */
+  --ui-text-toned: var(--color-gof-600);
+  --ui-text: var(--color-gof-700);
+  --ui-text-highlighted: var(--color-gof-900);
+  --ui-text-inverted: #fff;
+
+  --ui-border: var(--color-gof-200);
+  --ui-border-muted: var(--color-gof-100);
+  --ui-border-accented: var(--color-gof-300);
+  --ui-border-inverted: var(--color-gof-900);
+
+  --ui-primary: var(--ui-color-primary-600);
+
+  color-scheme: light;
+
+  @variant dark {
+    --ui-bg: var(--color-gof-900);
+    --ui-bg-muted: var(--color-gof-800);
+    --ui-bg-elevated: var(--color-gof-800);
+    --ui-bg-accented: var(--color-gof-700);
+    --ui-bg-inverted: #fff;
+
+    --ui-text-dimmed: var(--color-gof-400);
+    --ui-text-muted: var(--color-gof-300); /* 설명 텍스트 9.4:1 */
+    --ui-text-toned: var(--color-gof-200);
+    --ui-text: var(--color-gof-100);
+    --ui-text-highlighted: #fff;
+    --ui-text-inverted: var(--color-gof-900);
+
+    --ui-border: var(--color-gof-700);
+    --ui-border-muted: var(--color-gof-800);
+    --ui-border-accented: var(--color-gof-600);
+    --ui-border-inverted: #fff;
+
+    --ui-primary: var(--ui-color-primary-400);
+
+    color-scheme: dark;
+  }
+}
+
+/* @layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+} */
+
+@layer theme {
+  :root,
+  .light {
+    --ui-container: 80rem;
+
+    --ui-text-dimmed: var(--ui-color-neutral-500);
+    --ui-text-muted: var(--ui-color-neutral-600);
+    --ui-text-highlighted: var(--ui-color-neutral-950);
+    --ui-border-muted: color-mix(
+      in oklab,
+      var(--ui-color-neutral-100),
+      var(--ui-color-neutral-200)
+    );
+
+    --code-keyword: #7c3aed;
+    --code-function: #2563eb;
+    --code-attribute: #be185d;
+    --code-string: var(--ui-color-neutral-700);
+    --code-highlight: color-mix(
+      in oklab,
+      var(--ui-color-neutral-950) 4%,
+      transparent
+    );
+
+    --file-typescript: #2563eb;
+    --file-vue: #15803d;
+  }
+
+  .dark {
+    --ui-bg: var(--ui-color-neutral-950);
+    --ui-bg-muted: color-mix(
+      in oklab,
+      var(--ui-color-neutral-950),
+      var(--ui-color-neutral-900)
+    );
+
+    --ui-text-dimmed: color-mix(
+      in oklab,
+      var(--ui-color-neutral-400),
+      var(--ui-color-neutral-500)
+    );
+    --ui-text-muted: var(--ui-color-neutral-400);
+    --ui-text-highlighted: var(--ui-color-neutral-50);
+    --ui-border-muted: color-mix(
+      in oklab,
+      var(--ui-color-neutral-900),
+      var(--ui-color-neutral-800)
+    );
+
+    --code-keyword: #c4b5fd;
+    --code-function: #93c5fd;
+    --code-attribute: #f9a8d4;
+    --code-string: var(--ui-color-neutral-300);
+    --code-highlight: rgb(255 255 255 / 4%);
+
+    --file-typescript: #60a5fa;
+    --file-vue: #4ade80;
+  }
+}

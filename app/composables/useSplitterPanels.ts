@@ -1,0 +1,153 @@
+import type { SplitterItem } from '@nuxt/ui'
+import type { Ref } from 'vue'
+
+export type PanelSizeUnit = 'px' | '%'
+
+export interface SplitterPanelSpec {
+  defaultSize: number
+  minSize: number
+  sizeUnit: PanelSizeUnit
+}
+
+interface SplitterPanelApi {
+  collapse: () => void
+  resize: (size: number) => void
+  isCollapsed: unknown
+}
+
+/**
+ * 첫 렌더(측정 전) 고정 클래스. Tailwind 가 찾을 수 있도록 정적 문자열로 둠.
+ * - 고정 패널: CSS 변수(--app-panel-*-init)로 설정 크기에 고정
+ * - fill: 남은 공간 전부
+ */
+export const PANEL_PIN_CLASS = {
+  left: '!flex-[0_0_var(--app-panel-left-init)]',
+  right: '!flex-[0_0_var(--app-panel-right-init)]',
+  bottom: '!flex-[0_0_var(--app-panel-bottom-init)]',
+  fill: '!flex-[1_1_0]'
+} as const
+
+function cssSize({ defaultSize, sizeUnit }: SplitterPanelSpec) {
+  return `${defaultSize}${sizeUnit === '%' ? '%' : 'px'}`
+}
+
+/** PANEL_PIN_CLASS 가 쓰는 CSS 변수. splitter 를 감싸는 요소의 style 에 넣음 */
+export function panelInitVars(panels: Partial<Record<'left' | 'right' | 'bottom', SplitterPanelSpec>>) {
+  const vars: Record<string, string> = {}
+  for (const [id, spec] of Object.entries(panels)) {
+    if (spec) vars[`--app-panel-${id}-init`] = cssSize(spec)
+  }
+  return vars
+}
+
+/**
+ * USplitter 그룹 하나의 접기/펼치기 동작
+ * - 첫 렌더 깜빡임 방지: reka-ui 는 그룹 크기를 측정하기 전까지 px 값을 flex-grow 비율로 써서
+ *   패널이 잘못 그려짐 → 첫 @layout(측정 완료) 전까지 layoutReady=false 로 두고 PANEL_PIN_CLASS 사용
+ * - collapsed state(ref) ↔ 패널 collapse/expand 동기화 (header 버튼, 단축키, 드래그)
+ * - 펼칠 때 복원 크기: reka-ui 의 expand() 는 드래그로 접으면 minSize 로 펼치므로
+ *   "버튼으로 접기 직전" / "드래그 시작 직전" 크기를 직접 저장해 그 크기로 펼침
+ *   (너무 작은 크기 = minSize 미만 또는 defaultSize 의 1/4 미만은 저장하지 않음, 없으면 defaultSize)
+ */
+export function useSplitterPanels(options: {
+  /** useTemplateRef 로 얻은 USplitter 인스턴스 */
+  splitter: Readonly<Ref<unknown>>
+  /** 현재 items (layoutReady 에 따라 class 가 바뀌므로 함수로 받음) */
+  items: () => SplitterItem[]
+  orientation: 'horizontal' | 'vertical'
+  /** 접을 수 있는 패널: id → 크기 설정 + collapsed state */
+  panels: Record<string, { spec: SplitterPanelSpec, collapsed: Ref<boolean> } | undefined>
+}) {
+  const { isDesktop } = useAppPanels()
+  const layoutReady = ref(false)
+  const restoreSize: Record<string, number | null> = {}
+
+  // desktop ↔ mobile 전환 시 splitter 가 다시 렌더링되므로 초기 고정 다시 적용
+  watch(isDesktop, (desktop) => {
+    if (desktop) layoutReady.value = false
+  })
+
+  function panelOf(id: string) {
+    const index = options.items().findIndex(item => item.id === id)
+    const panelsRef = (options.splitter.value as { panelsRef?: unknown[] } | null)?.panelsRef
+    return index === -1 ? undefined : panelsRef?.[index] as SplitterPanelApi | undefined
+  }
+
+  function currentSize(id: string) {
+    const spec = options.panels[id]?.spec
+    const el = document.getElementById(id)
+    const group = el?.parentElement
+    if (!spec || !el || !group) return 0
+    const horizontal = options.orientation === 'horizontal'
+    const size = horizontal ? el.getBoundingClientRect().width : el.getBoundingClientRect().height
+    if (spec.sizeUnit !== '%') return size
+    const groupSize = horizontal ? group.getBoundingClientRect().width : group.getBoundingClientRect().height
+    return groupSize ? size / groupSize * 100 : 0
+  }
+
+  function isUsableSize(id: string, size: number) {
+    const spec = options.panels[id]?.spec
+    return !!spec && size > 0 && size >= spec.minSize && size >= spec.defaultSize / 4
+  }
+
+  function rememberSize(id: string) {
+    const size = currentSize(id)
+    if (isUsableSize(id, size)) restoreSize[id] = size
+  }
+
+  function targetSize(id: string) {
+    const saved = restoreSize[id]
+    return saved != null && isUsableSize(id, saved) ? saved : options.panels[id]!.spec.defaultSize
+  }
+
+  function isPanelCollapsed(id: string) {
+    const collapsed = panelOf(id)?.isCollapsed
+    return typeof collapsed === 'function' ? Boolean(collapsed()) : Boolean(collapsed)
+  }
+
+  function setPanelCollapsed(id: string, collapsed: boolean) {
+    const panel = panelOf(id)
+    if (!panel) return
+    // 드래그로 이미 같은 상태가 된 경우(state 동기화로 들어온 경우)는 건드리지 않음
+    if (isPanelCollapsed(id) === collapsed) return
+    if (collapsed) {
+      rememberSize(id)
+      panel.collapse()
+    } else {
+      panel.resize(targetSize(id))
+    }
+  }
+
+  for (const [id, panel] of Object.entries(options.panels)) {
+    if (panel) watch(panel.collapsed, v => setPanelCollapsed(id, v))
+  }
+
+  // ---- USplitter 이벤트 핸들러 ----
+  function onLayout() {
+    layoutReady.value = true
+  }
+
+  // 드래그 시작 직전 크기 저장 (핸들 양쪽 패널)
+  function onDragging(index: number, dragging: boolean) {
+    if (!dragging) return
+    const items = options.items()
+    for (const id of [items[index]?.id, items[index + 1]?.id]) {
+      if (id && options.panels[id]) rememberSize(id)
+    }
+  }
+
+  // 드래그로 접히거나 펼쳐진 경우 → state 동기화
+  function syncCollapsed(index: number, collapsed: boolean) {
+    const id = options.items()[index]?.id
+    const panel = id ? options.panels[id] : undefined
+    if (panel) panel.collapsed.value = collapsed
+  }
+
+  return {
+    layoutReady,
+    onLayout,
+    onDragging,
+    onCollapse: (index: number) => syncCollapsed(index, true),
+    onExpand: (index: number) => syncCollapsed(index, false)
+  }
+}

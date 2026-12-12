@@ -1,0 +1,64 @@
+export default defineAppConfig({
+  ui: {
+    colors: {
+      primary: 'green',
+      gof: 'gof',
+      neutral: 'zinc'
+    }
+  },
+
+  // 이 layer 를 사용하는 앱에서 app.config.ts 로 덮어쓰면 됨
+  site: {
+    name: 'nuxtbase',
+    logo: '/images/gof-logo.png'
+  },
+
+  header: {
+    // header 를 화면 전체 폭으로 (false 면 --ui-container 폭)
+    fullWidth: true
+  },
+
+  // 메뉴 데이터는 app/data/menus/*.json (useMenu). 경로 변경은 nuxt.config 의 menus 에서
+
+  sidebar: {
+    // left 패널 폭이 이 값(px) 미만이면 아이콘만 표시
+    iconOnlyBelow: 140,
+    // 메뉴 검색 입력 표시
+    search: true
+  },
+
+  // main 영역 좌/우/하단 패널 (USplitter)
+  // - sizeUnit 'px': 고정 폭 (창 크기가 바뀌어도 유지, main 만 늘고 줄어듦)
+  // - sizeUnit '%' : 전체 폭 대비 비율 (창 크기에 비례) 예) defaultSize: 20, minSize: 15, maxSize: 30
+  // - defaultSize / minSize / maxSize 는 모두 sizeUnit 단위
+  // - left/right 를 같은 단위로 맞출 것: 섞으면 창 크기 변경 시 '%' 패널 비율이 조금씩 달라짐
+  panels: {
+    left: {
+      enabled: true,
+      sizeUnit: 'px' as 'px' | '%',
+      defaultSize: 260,
+      // sidebar 아이콘 모드 폭(48px)과 같게. 더 좁게 끌면 48px 에 붙고, 절반(24px) 아래로 가면 접힘
+      minSize: 48,
+      maxSize: 420
+    },
+    right: {
+      enabled: true,
+      sizeUnit: 'px' as 'px' | '%',
+      defaultSize: 300,
+      minSize: 20,
+      maxSize: 480
+    },
+    // workspace layout 의 하단 패널 (크기 = 높이)
+    bottom: {
+      enabled: true,
+      sizeUnit: 'px' as 'px' | '%',
+      defaultSize: 240,
+      minSize: 20,
+      maxSize: 600
+    }
+  },
+
+  footer: {
+    copyright: 'GOF'
+  }
+})
