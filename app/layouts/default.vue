@@ -2,11 +2,11 @@
 import type { SplitterItem } from '@nuxt/ui'
 
 // default layout: left | main | right
-const appConfig = useAppConfig()
 const { isDesktop, leftCollapsed, rightCollapsed, leftOpen, rightOpen } = useAppPanels()
 useAppShell()
 
-const panels = appConfig.panels
+// app.config 의 panels + cookie 의 마지막 크기/접힘 (usePanelSpecs)
+const panels = usePanelSpecs()
 const initialSizes = panelInitVars({ left: panels.left, right: panels.right })
 
 const splitter = useTemplateRef('splitter')
@@ -30,7 +30,7 @@ const items = computed<SplitterItem[]>(() => {
           id: 'left',
           slot: 'left',
           sizeUnit: panels.left.sizeUnit,
-          defaultSize: panels.left.defaultSize,
+          defaultSize: panels.left.initialSize,
           minSize: panels.left.minSize,
           maxSize: panels.left.maxSize,
           collapsible: true,
@@ -44,7 +44,7 @@ const items = computed<SplitterItem[]>(() => {
           id: 'right',
           slot: 'right',
           sizeUnit: panels.right.sizeUnit,
-          defaultSize: panels.right.defaultSize,
+          defaultSize: panels.right.initialSize,
           minSize: panels.right.minSize,
           maxSize: panels.right.maxSize,
           collapsible: true,

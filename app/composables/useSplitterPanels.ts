@@ -1,10 +1,13 @@
 import type { SplitterItem } from '@nuxt/ui'
 import type { Ref } from 'vue'
+import type { PanelId } from './useAppPanels'
 
 export type PanelSizeUnit = 'px' | '%'
 
 export interface SplitterPanelSpec {
   defaultSize: number
+  /** 첫 렌더 크기 (없으면 defaultSize). 접힌 채 시작하면 0 */
+  initialSize?: number
   minSize: number
   sizeUnit: PanelSizeUnit
 }
@@ -27,8 +30,8 @@ export const PANEL_PIN_CLASS = {
   fill: '!flex-[1_1_0]'
 } as const
 
-function cssSize({ defaultSize, sizeUnit }: SplitterPanelSpec) {
-  return `${defaultSize}${sizeUnit === '%' ? '%' : 'px'}`
+function cssSize({ defaultSize, initialSize, sizeUnit }: SplitterPanelSpec) {
+  return `${initialSize ?? defaultSize}${sizeUnit === '%' ? '%' : 'px'}`
 }
 
 /** PANEL_PIN_CLASS 가 쓰는 CSS 변수. splitter 를 감싸는 요소의 style 에 넣음 */
@@ -119,12 +122,26 @@ export function useSplitterPanels(options: {
   }
 
   for (const [id, panel] of Object.entries(options.panels)) {
-    if (panel) watch(panel.collapsed, v => setPanelCollapsed(id, v))
+    if (!panel) continue
+    watch(panel.collapsed, (v) => {
+      setPanelCollapsed(id, v)
+      savePanelState(id as PanelId, { collapsed: v })
+    })
   }
 
   // ---- USplitter 이벤트 핸들러 ----
-  function onLayout() {
+  // 크기가 바뀔 때마다(드래그, 펼치기, 창 크기) 펼쳐진 패널의 크기를 cookie 에 저장
+  // - @layout 은 화면을 다시 그리기 전에 오므로 DOM 대신 이벤트 값 사용 (각 패널의 sizeUnit 단위)
+  function onLayout(layout: number[]) {
     layoutReady.value = true
+    const items = options.items()
+    for (const [id, panel] of Object.entries(options.panels)) {
+      if (!panel || panel.collapsed.value) continue
+      const size = layout[items.findIndex(item => item.id === id)]
+      if (size == null || !isUsableSize(id, size)) continue
+      const rounded = Math.round(size * 10) / 10
+      savePanelState(id as PanelId, { size: rounded, unit: panel.spec.sizeUnit })
+    }
   }
 
   // 드래그 시작 직전 크기 저장 (핸들 양쪽 패널)

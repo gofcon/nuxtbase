@@ -18,9 +18,11 @@
     "@libsql/client": "^0.18.0",
     "@nuxt/image": "2.2.1",
     "@nuxt/ui": "^4.13.1",
+    "@tanstack/vue-table": "^8.21.3",
     "better-auth": "^1.7.30",
     "drizzle-orm": "^0.45.4",
     "nuxt": "^4.7.1",
+    "pretendard": "^1.3.9",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {

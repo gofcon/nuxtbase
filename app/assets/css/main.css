@@ -2,7 +2,8 @@
 @import "@nuxt/ui";
 
 @theme static {
-  --font-sans: "Public Sans", sans-serif;
+  /* 한글: Pretendard (nuxt.config 의 css 에서 로드, 쓰는 글자만 내려받는 dynamic subset) */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 
   --color-green-50: #effdf5;

@@ -15,7 +15,11 @@ export default defineNuxtConfig({
     enabled: true
   },
 
-  css: [layerPath('./app/assets/css/main.css')],
+  css: [
+    layerPath('./app/assets/css/main.css'),
+    // 한글 폰트 Pretendard (npm 패키지, 화면에 쓰인 글자 조각만 내려받음)
+    'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
+  ],
 
   ui: {
     theme: {

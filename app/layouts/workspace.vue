@@ -14,14 +14,14 @@ import type { SplitterItem } from '@nuxt/ui'
  * 사용: 페이지에서 definePageMeta({ layout: 'workspace' })
  * 슬롯: default(main), left, right, bottom
  */
-const appConfig = useAppConfig()
 const {
   isDesktop, leftCollapsed, rightCollapsed, bottomCollapsed,
   leftOpen, rightOpen, bottomOpen, bottomActive, bottomVisible, toggleBottom
 } = useAppPanels()
 useAppShell()
 
-const panels = appConfig.panels
+// app.config 의 panels + cookie 의 마지막 크기/접힘 (usePanelSpecs)
+const panels = usePanelSpecs()
 const initialSizes = panelInitVars({ left: panels.left, right: panels.right, bottom: panels.bottom })
 
 // bottom 패널이 있는 layout 표시 (Ctrl+J 단축키가 이 layout 에서만 동작)
@@ -52,7 +52,7 @@ const outerItems = computed<SplitterItem[]>(() => {
           id: 'left',
           slot: 'left',
           sizeUnit: panels.left.sizeUnit,
-          defaultSize: panels.left.defaultSize,
+          defaultSize: panels.left.initialSize,
           minSize: panels.left.minSize,
           maxSize: panels.left.maxSize,
           collapsible: true,
@@ -83,7 +83,7 @@ const centerItems = computed<SplitterItem[]>(() => {
           id: 'bottom',
           slot: 'bottom',
           sizeUnit: panels.bottom.sizeUnit,
-          defaultSize: panels.bottom.defaultSize,
+          defaultSize: panels.bottom.initialSize,
           minSize: panels.bottom.minSize,
           maxSize: panels.bottom.maxSize,
           collapsible: true,
@@ -113,7 +113,7 @@ const topItems = computed<SplitterItem[]>(() => {
           id: 'right',
           slot: 'right',
           sizeUnit: panels.right.sizeUnit,
-          defaultSize: panels.right.defaultSize,
+          defaultSize: panels.right.initialSize,
           minSize: panels.right.minSize,
           maxSize: panels.right.maxSize,
           collapsible: true,
