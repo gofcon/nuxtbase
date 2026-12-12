@@ -3,32 +3,100 @@
     "label": "Archives",
     "icon": "i-lucide-book-open",
     "children": [
-      { "label": "KICS", "description": "보험시행세칙 별표[22]", "icon": "i-lucide-house", "to": "/kics" },
-      { "label": "Basel", "description": "Basel Accord", "icon": "i-lucide-cloud-download" },
-      { "label": "Component", "description": "GBook Component", "icon": "i-lucide-smile", "to": "/comp" },
-      { "label": "Colors", "description": "Choose a primary and a neutral color from your Tailwind CSS theme.", "icon": "i-lucide-swatch-book" },
-      { "label": "Theme", "description": "You can customize components by using the `class` / `ui` props or in your app.config.ts.", "icon": "i-lucide-cog" }
+      {
+        "label": "KICS",
+        "description": "보험시행세칙 별표[22]",
+        "icon": "i-lucide-house",
+        "to": "/kics"
+      },
+      {
+        "icon": "i-lucide-house",
+        "label": "Panels",
+        "to": "/panels",
+        "description": "페이지별 패널 설정 데모"
+      },
+      {
+        "label": "Basel",
+        "description": "Basel Accord",
+        "icon": "i-lucide-cloud-download"
+      },
+      {
+        "label": "Component",
+        "description": "GBook Component",
+        "icon": "i-lucide-smile",
+        "to": "/comp"
+      },
+      {
+        "label": "Colors",
+        "description": "Choose a primary and a neutral color from your Tailwind CSS theme.",
+        "icon": "i-lucide-swatch-book"
+      },
+      {
+        "label": "Theme",
+        "description": "You can customize components by using the `class` / `ui` props or in your app.config.ts.",
+        "icon": "i-lucide-cog"
+      }
     ]
   },
   {
     "label": "Composables",
     "icon": "i-lucide-database",
     "children": [
-      { "label": "defineShortcuts", "description": "Define shortcuts for your application.", "icon": "i-lucide-file-text" },
-      { "label": "useOverlay", "description": "Display a modal/slideover within your application.", "icon": "i-lucide-file-text" },
-      { "label": "useToast", "description": "Display a toast within your application.", "icon": "i-lucide-file-text" }
+      {
+        "label": "defineShortcuts",
+        "description": "Define shortcuts for your application.",
+        "icon": "i-lucide-file-text"
+      },
+      {
+        "label": "useOverlay",
+        "description": "Display a modal/slideover within your application.",
+        "icon": "i-lucide-file-text"
+      },
+      {
+        "label": "useToast",
+        "description": "Display a toast within your application.",
+        "icon": "i-lucide-file-text"
+      }
     ]
   },
   {
     "label": "Components",
     "icon": "i-lucide-box",
     "children": [
-      { "label": "Link", "description": "Use NuxtLink with superpowers.", "icon": "i-lucide-file-text", "to": "/my" },
-      { "label": "Modal", "description": "Display a modal within your application.", "icon": "i-lucide-file-text", "to": "/mylay" },
-      { "label": "NavigationMenu", "description": "Display a list of links.", "icon": "i-lucide-file-text", "to": "/pricing" },
-      { "label": "Pagination", "description": "Display a list of pages.", "icon": "i-lucide-file-text", "to": "/blog" },
-      { "label": "Popover", "description": "Display a non-modal dialog that floats around a trigger element.", "icon": "i-lucide-file-text" },
-      { "label": "Progress", "description": "Show a horizontal bar to indicate task progression.", "icon": "i-lucide-file-text" }
+      {
+        "label": "Link",
+        "description": "Use NuxtLink with superpowers.",
+        "icon": "i-lucide-file-text",
+        "to": "/my"
+      },
+      {
+        "label": "Modal",
+        "description": "Display a modal within your application.",
+        "icon": "i-lucide-file-text",
+        "to": "/mylay"
+      },
+      {
+        "label": "NavigationMenu",
+        "description": "Display a list of links.",
+        "icon": "i-lucide-file-text",
+        "to": "/pricing"
+      },
+      {
+        "label": "Pagination",
+        "description": "Display a list of pages.",
+        "icon": "i-lucide-file-text",
+        "to": "/blog"
+      },
+      {
+        "label": "Popover",
+        "description": "Display a non-modal dialog that floats around a trigger element.",
+        "icon": "i-lucide-file-text"
+      },
+      {
+        "label": "Progress",
+        "description": "Show a horizontal bar to indicate task progression.",
+        "icon": "i-lucide-file-text"
+      }
     ]
   }
 ]

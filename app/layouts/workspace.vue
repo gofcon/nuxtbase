@@ -19,12 +19,34 @@ const {
   leftOpen, rightOpen, bottomOpen, bottomActive, bottomVisible, toggleBottom
 } = useAppPanels()
 
-// app.config 의 panels + cookie 의 마지막 크기/접힘 (usePanelSpecs)
-const panels = usePanelSpecs()
-const initialSizes = panelInitVars({ left: panels.left, right: panels.right, bottom: panels.bottom })
+// 페이지별 패널 설정 (definePageMeta({ panels })): 끄기 / 내용
+const page = usePagePanels()
+const enabled = computed(() => ({
+  left: page.enabled('left'),
+  right: page.enabled('right'),
+  bottom: page.enabled('bottom')
+}))
 
-// bottom 패널이 있는 layout 표시 (Ctrl+J 단축키가 이 layout 에서만 동작)
-bottomActive.value = panels.bottom.enabled
+// app.config 의 panels + cookie 의 마지막 크기/접힘
+// - 페이지 이동으로 켜진 패널이 바뀌면 해당 splitter 를 다시 만들고, 그때의 크기/접힘으로 다시 계산
+const appConfig = useAppConfig()
+const cookie = usePanelCookie()
+const currentSpecs = () => resolvePanelSpecs(appConfig.panels, cookie.value, {
+  left: leftCollapsed.value,
+  right: rightCollapsed.value,
+  bottom: bottomCollapsed.value
+})
+const panels = shallowRef(currentSpecs())
+const initialSizes = panelInitVars({ left: panels.value.left, right: panels.value.right, bottom: panels.value.bottom })
+const enabledKey = computed(() => `${+enabled.value.left}${+enabled.value.right}${+enabled.value.bottom}`)
+watch(enabledKey, () => {
+  panels.value = currentSpecs()
+}, { flush: 'sync' })
+
+// bottom 패널이 있는지 표시 (Ctrl+J 단축키가 bottom 이 있을 때만 동작)
+watchEffect(() => {
+  bottomActive.value = enabled.value.bottom
+})
 onBeforeUnmount(() => {
   bottomActive.value = false
 })
@@ -38,24 +60,26 @@ const outer = useSplitterPanels({
   splitter: outerRef,
   items: () => outerItems.value,
   orientation: 'horizontal',
-  panels: {
-    left: panels.left.enabled ? { spec: panels.left, collapsed: leftCollapsed } : undefined
-  }
+  panels: () => ({
+    left: panels.value.left.enabled ? { spec: panels.value.left, collapsed: leftCollapsed } : undefined
+  })
 })
+const outerKey = computed(() => `${outer.splitterKey.value}-${+enabled.value.left}`)
 
-useAppShell({ leftSplitterKey: () => outer.splitterKey.value })
+useAppShell({ leftSplitterKey: () => outerKey.value })
 
 const outerItems = computed<SplitterItem[]>(() => {
   const pin = (cls: string) => outer.layoutReady.value ? undefined : cls
+  const { left } = panels.value
   return [
-    ...(panels.left.enabled
+    ...(enabled.value.left
       ? [{
           id: 'left',
           slot: 'left',
-          sizeUnit: panels.left.sizeUnit,
-          defaultSize: panels.left.initialSize,
-          minSize: panels.left.minSize,
-          maxSize: panels.left.maxSize,
+          sizeUnit: left.sizeUnit,
+          defaultSize: left.initialSize,
+          minSize: left.minSize,
+          maxSize: left.maxSize,
           collapsible: true,
           collapsedSize: 0,
           class: pin(PANEL_PIN_CLASS.left)
@@ -70,23 +94,25 @@ const center = useSplitterPanels({
   splitter: centerRef,
   items: () => centerItems.value,
   orientation: 'vertical',
-  panels: {
-    bottom: panels.bottom.enabled ? { spec: panels.bottom, collapsed: bottomCollapsed } : undefined
-  }
+  panels: () => ({
+    bottom: panels.value.bottom.enabled ? { spec: panels.value.bottom, collapsed: bottomCollapsed } : undefined
+  })
 })
+const centerKey = computed(() => `${center.splitterKey.value}-${+enabled.value.bottom}`)
 
 const centerItems = computed<SplitterItem[]>(() => {
   const pin = (cls: string) => center.layoutReady.value ? undefined : cls
+  const { bottom } = panels.value
   return [
     { id: 'top', slot: 'top', minSize: 20, class: pin(PANEL_PIN_CLASS.fill) },
-    ...(panels.bottom.enabled
+    ...(enabled.value.bottom
       ? [{
           id: 'bottom',
           slot: 'bottom',
-          sizeUnit: panels.bottom.sizeUnit,
-          defaultSize: panels.bottom.initialSize,
-          minSize: panels.bottom.minSize,
-          maxSize: panels.bottom.maxSize,
+          sizeUnit: bottom.sizeUnit,
+          defaultSize: bottom.initialSize,
+          minSize: bottom.minSize,
+          maxSize: bottom.maxSize,
           collapsible: true,
           collapsedSize: 0,
           class: pin(PANEL_PIN_CLASS.bottom)
@@ -100,23 +126,25 @@ const top = useSplitterPanels({
   splitter: topRef,
   items: () => topItems.value,
   orientation: 'horizontal',
-  panels: {
-    right: panels.right.enabled ? { spec: panels.right, collapsed: rightCollapsed } : undefined
-  }
+  panels: () => ({
+    right: panels.value.right.enabled ? { spec: panels.value.right, collapsed: rightCollapsed } : undefined
+  })
 })
+const topKey = computed(() => `${top.splitterKey.value}-${+enabled.value.right}`)
 
 const topItems = computed<SplitterItem[]>(() => {
   const pin = (cls: string) => top.layoutReady.value ? undefined : cls
+  const { right } = panels.value
   return [
     { id: 'main', slot: 'main', minSize: 30, class: pin(PANEL_PIN_CLASS.fill) },
-    ...(panels.right.enabled
+    ...(enabled.value.right
       ? [{
           id: 'right',
           slot: 'right',
-          sizeUnit: panels.right.sizeUnit,
-          defaultSize: panels.right.initialSize,
-          minSize: panels.right.minSize,
-          maxSize: panels.right.maxSize,
+          sizeUnit: right.sizeUnit,
+          defaultSize: right.initialSize,
+          minSize: right.minSize,
+          maxSize: right.maxSize,
           collapsible: true,
           collapsedSize: 0,
           class: pin(PANEL_PIN_CLASS.right)
@@ -130,10 +158,12 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col">
-    <AppHeader />
-
-    <UMain
+  <div
+    data-app-fixed
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <!-- header / footer 는 app.vue. data-app-fixed: app.vue 가 화면 높이에 고정 -->
+    <div
       class="flex min-h-0 flex-1"
       :style="initialSizes"
     >
@@ -141,7 +171,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
       <USplitter
         v-if="isDesktop"
         id="ws-outer"
-        :key="outer.splitterKey.value"
+        :key="outerKey"
         ref="outer"
         :items="outerItems"
         :hit-area-margins="{ coarse: 12, fine: 4 }"
@@ -155,7 +185,11 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
         <template #left>
           <div class="flex-1 overflow-y-auto bg-elevated/25">
             <slot name="left">
-              <AppLeftPanel />
+              <component
+                :is="page.component('left')"
+                v-if="page.component('left')"
+              />
+              <AppLeftPanel v-else />
             </slot>
           </div>
         </template>
@@ -163,7 +197,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
         <template #center>
           <USplitter
             id="ws-center"
-            :key="center.splitterKey.value"
+            :key="centerKey"
             ref="center"
             orientation="vertical"
             :items="centerItems"
@@ -182,7 +216,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
             -->
             <template #resize-handle>
               <div
-                v-if="panels.bottom.enabled"
+                v-if="enabled.bottom"
                 class="absolute left-1/2 z-10 flex h-4 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-default text-dimmed ring ring-default transition-colors group-data-[state=drag]:text-primary group-data-[state=drag]:ring-primary group-data-[state=hover]:text-primary group-data-[state=hover]:ring-primary"
                 :class="bottomVisible ? 'top-1/2 -translate-y-1/2' : 'bottom-0'"
                 :title="bottomVisible ? '드래그: 크기 조절 · 더블클릭: 접기 (Ctrl+J)' : '더블클릭: 펼치기 (Ctrl+J)'"
@@ -198,7 +232,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
             <template #top>
               <USplitter
                 id="ws-top"
-                :key="top.splitterKey.value"
+                :key="topKey"
                 ref="top"
                 :items="topItems"
                 :hit-area-margins="{ coarse: 12, fine: 4 }"
@@ -218,7 +252,11 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
                 <template #right>
                   <div class="flex-1 overflow-y-auto bg-elevated/25">
                     <slot name="right">
-                      <AppRightPanel />
+                      <component
+                        :is="page.component('right')"
+                        v-if="page.component('right')"
+                      />
+                      <AppRightPanel v-else />
                     </slot>
                   </div>
                 </template>
@@ -228,7 +266,11 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
             <template #bottom>
               <div class="flex-1 overflow-y-auto bg-elevated/25">
                 <slot name="bottom">
-                  <AppBottomPanel />
+                  <component
+                    :is="page.component('bottom')"
+                    v-if="page.component('bottom')"
+                  />
+                  <AppBottomPanel v-else />
                 </slot>
               </div>
             </template>
@@ -243,12 +285,10 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
       >
         <slot />
       </div>
-    </UMain>
-
-    <AppFooter />
+    </div>
 
     <USlideover
-      v-if="!isDesktop && panels.left.enabled"
+      v-if="!isDesktop && enabled.left"
       v-model:open="leftOpen"
       side="left"
       title="Menu"
@@ -256,13 +296,17 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
     >
       <template #body>
         <slot name="left">
-          <AppLeftPanel />
+          <component
+            :is="page.component('left')"
+            v-if="page.component('left')"
+          />
+          <AppLeftPanel v-else />
         </slot>
       </template>
     </USlideover>
 
     <USlideover
-      v-if="!isDesktop && panels.right.enabled"
+      v-if="!isDesktop && enabled.right"
       v-model:open="rightOpen"
       side="right"
       title="Details"
@@ -270,20 +314,28 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
     >
       <template #body>
         <slot name="right">
-          <AppRightPanel />
+          <component
+            :is="page.component('right')"
+            v-if="page.component('right')"
+          />
+          <AppRightPanel v-else />
         </slot>
       </template>
     </USlideover>
 
     <USlideover
-      v-if="!isDesktop && panels.bottom.enabled"
+      v-if="!isDesktop && enabled.bottom"
       v-model:open="bottomOpen"
       side="bottom"
       title="Output"
     >
       <template #body>
         <slot name="bottom">
-          <AppBottomPanel />
+          <component
+            :is="page.component('bottom')"
+            v-if="page.component('bottom')"
+          />
+          <AppBottomPanel v-else />
         </slot>
       </template>
     </USlideover>

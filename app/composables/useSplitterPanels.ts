@@ -58,10 +58,15 @@ export function useSplitterPanels(options: {
   /** 현재 items (layoutReady 에 따라 class 가 바뀌므로 함수로 받음) */
   items: () => SplitterItem[]
   orientation: 'horizontal' | 'vertical'
-  /** 접을 수 있는 패널: id → 크기 설정 + collapsed state */
-  panels: Record<string, { spec: SplitterPanelSpec, collapsed: Ref<boolean> } | undefined>
+  /**
+   * 접을 수 있는 패널: id → 크기 설정 + collapsed state
+   * - 함수로 받음: splitter 를 다시 만들 때 크기 설정이 바뀜 (layout 이 cookie 기준으로 다시 계산)
+   */
+  panels: () => Record<string, { spec: SplitterPanelSpec, collapsed: Ref<boolean> } | undefined>
 }) {
   const { isDesktop } = useAppPanels()
+  const page = usePagePanels()
+  const panelsOf = options.panels
   const layoutReady = ref(false)
   const restoreSize: Record<string, number | null> = {}
 
@@ -86,7 +91,7 @@ export function useSplitterPanels(options: {
   }
 
   function currentSize(id: string) {
-    const spec = options.panels[id]?.spec
+    const spec = panelsOf()[id]?.spec
     const el = document.getElementById(id)
     const group = el?.parentElement
     if (!spec || !el || !group) return 0
@@ -98,7 +103,7 @@ export function useSplitterPanels(options: {
   }
 
   function isUsableSize(id: string, size: number) {
-    const spec = options.panels[id]?.spec
+    const spec = panelsOf()[id]?.spec
     return !!spec && size > 0 && size >= spec.minSize && size >= spec.defaultSize / 4
   }
 
@@ -109,7 +114,7 @@ export function useSplitterPanels(options: {
 
   function targetSize(id: string) {
     const saved = restoreSize[id]
-    return saved != null && isUsableSize(id, saved) ? saved : options.panels[id]!.spec.defaultSize
+    return saved != null && isUsableSize(id, saved) ? saved : panelsOf()[id]!.spec.defaultSize
   }
 
   function isPanelCollapsed(id: string) {
@@ -131,11 +136,12 @@ export function useSplitterPanels(options: {
     }
   }
 
-  for (const [id, panel] of Object.entries(options.panels)) {
+  for (const [id, panel] of Object.entries(panelsOf())) {
     if (!panel) continue
     watch(panel.collapsed, (v) => {
       setPanelCollapsed(id, v)
-      savePanelState(id as PanelId, { collapsed: v })
+      // 페이지가 열림 상태를 지정한 경우는 저장하지 않음 → 다른 페이지로 가면 원래 상태로 돌아감
+      if (page.open(id as PanelId) === undefined) savePanelState(id as PanelId, { collapsed: v })
     })
   }
 
@@ -145,7 +151,7 @@ export function useSplitterPanels(options: {
   function onLayout(layout: number[]) {
     layoutReady.value = true
     const items = options.items()
-    for (const [id, panel] of Object.entries(options.panels)) {
+    for (const [id, panel] of Object.entries(panelsOf())) {
       if (!panel || panel.collapsed.value) continue
       const size = layout[items.findIndex(item => item.id === id)]
       if (size == null || !isUsableSize(id, size)) continue
@@ -159,14 +165,14 @@ export function useSplitterPanels(options: {
     if (!dragging) return
     const items = options.items()
     for (const id of [items[index]?.id, items[index + 1]?.id]) {
-      if (id && options.panels[id]) rememberSize(id)
+      if (id && panelsOf()[id]) rememberSize(id)
     }
   }
 
   // 드래그로 접히거나 펼쳐진 경우 → state 동기화
   function syncCollapsed(index: number, collapsed: boolean) {
     const id = options.items()[index]?.id
-    const panel = id ? options.panels[id] : undefined
+    const panel = id ? panelsOf()[id] : undefined
     if (panel) panel.collapsed.value = collapsed
   }
 

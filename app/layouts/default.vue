@@ -4,9 +4,24 @@ import type { SplitterItem } from '@nuxt/ui'
 // default layout: left | main | right
 const { isDesktop, leftCollapsed, rightCollapsed, leftOpen, rightOpen } = useAppPanels()
 
-// app.config 의 panels + cookie 의 마지막 크기/접힘 (usePanelSpecs)
-const panels = usePanelSpecs()
-const initialSizes = panelInitVars({ left: panels.left, right: panels.right })
+// 페이지별 패널 설정 (definePageMeta({ panels })): 끄기 / 내용
+const page = usePagePanels()
+const enabled = computed(() => ({ left: page.enabled('left'), right: page.enabled('right') }))
+
+// app.config 의 panels + cookie 의 마지막 크기/접힘
+// - 페이지 이동으로 켜진 패널이 바뀌면 splitter 를 다시 만들고, 그때의 크기/접힘으로 다시 계산
+const appConfig = useAppConfig()
+const cookie = usePanelCookie()
+const currentSpecs = () => resolvePanelSpecs(appConfig.panels, cookie.value, {
+  left: leftCollapsed.value,
+  right: rightCollapsed.value
+})
+const panels = shallowRef(currentSpecs())
+const initialSizes = panelInitVars({ left: panels.value.left, right: panels.value.right })
+const enabledKey = computed(() => `${+enabled.value.left}${+enabled.value.right}`)
+watch(enabledKey, () => {
+  panels.value = currentSpecs()
+}, { flush: 'sync' })
 
 const splitter = useTemplateRef('splitter')
 
@@ -14,40 +29,42 @@ const group = useSplitterPanels({
   splitter,
   items: () => items.value,
   orientation: 'horizontal',
-  panels: {
-    left: panels.left.enabled ? { spec: panels.left, collapsed: leftCollapsed } : undefined,
-    right: panels.right.enabled ? { spec: panels.right, collapsed: rightCollapsed } : undefined
-  }
+  panels: () => ({
+    left: panels.value.left.enabled ? { spec: panels.value.left, collapsed: leftCollapsed } : undefined,
+    right: panels.value.right.enabled ? { spec: panels.value.right, collapsed: rightCollapsed } : undefined
+  })
 })
+const splitterKey = computed(() => `${group.splitterKey.value}-${enabledKey.value}`)
 
-useAppShell({ leftSplitterKey: () => group.splitterKey.value })
+useAppShell({ leftSplitterKey: () => splitterKey.value })
 
-// 패널 구성 (app.config 의 enabled 로 on/off). 측정 전에는 PANEL_PIN_CLASS 로 크기 고정
+// 패널 구성 (app.config 의 enabled + 페이지 설정으로 on/off). 측정 전에는 PANEL_PIN_CLASS 로 크기 고정
 const items = computed<SplitterItem[]>(() => {
   const pin = (cls: string) => group.layoutReady.value ? undefined : cls
+  const { left, right } = panels.value
   return [
-    ...(panels.left.enabled
+    ...(enabled.value.left
       ? [{
           id: 'left',
           slot: 'left',
-          sizeUnit: panels.left.sizeUnit,
-          defaultSize: panels.left.initialSize,
-          minSize: panels.left.minSize,
-          maxSize: panels.left.maxSize,
+          sizeUnit: left.sizeUnit,
+          defaultSize: left.initialSize,
+          minSize: left.minSize,
+          maxSize: left.maxSize,
           collapsible: true,
           collapsedSize: 0,
           class: pin(PANEL_PIN_CLASS.left)
         }]
       : []),
     { id: 'main', slot: 'main', minSize: 30, class: pin(PANEL_PIN_CLASS.fill) },
-    ...(panels.right.enabled
+    ...(enabled.value.right
       ? [{
           id: 'right',
           slot: 'right',
-          sizeUnit: panels.right.sizeUnit,
-          defaultSize: panels.right.initialSize,
-          minSize: panels.right.minSize,
-          maxSize: panels.right.maxSize,
+          sizeUnit: right.sizeUnit,
+          defaultSize: right.initialSize,
+          minSize: right.minSize,
+          maxSize: right.maxSize,
           collapsible: true,
           collapsedSize: 0,
           class: pin(PANEL_PIN_CLASS.right)
@@ -58,10 +75,12 @@ const items = computed<SplitterItem[]>(() => {
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col">
-    <AppHeader />
-
-    <UMain
+  <div
+    data-app-fixed
+    class="flex min-h-0 flex-1 flex-col"
+  >
+    <!-- header / footer 는 app.vue. data-app-fixed: app.vue 가 화면 높이에 고정 -->
+    <div
       class="flex min-h-0 flex-1"
       :style="initialSizes"
     >
@@ -69,7 +88,7 @@ const items = computed<SplitterItem[]>(() => {
       <USplitter
         v-if="isDesktop"
         id="app-splitter"
-        :key="group.splitterKey.value"
+        :key="splitterKey"
         ref="splitter"
         :items="items"
         :hit-area-margins="{ coarse: 12, fine: 4 }"
@@ -86,7 +105,11 @@ const items = computed<SplitterItem[]>(() => {
         <template #left>
           <div class="flex-1 overflow-y-auto bg-elevated/25">
             <slot name="left">
-              <AppLeftPanel />
+              <component
+                :is="page.component('left')"
+                v-if="page.component('left')"
+              />
+              <AppLeftPanel v-else />
             </slot>
           </div>
         </template>
@@ -100,7 +123,11 @@ const items = computed<SplitterItem[]>(() => {
         <template #right>
           <div class="flex-1 overflow-y-auto bg-elevated/25">
             <slot name="right">
-              <AppRightPanel />
+              <component
+                :is="page.component('right')"
+                v-if="page.component('right')"
+              />
+              <AppRightPanel v-else />
             </slot>
           </div>
         </template>
@@ -113,12 +140,10 @@ const items = computed<SplitterItem[]>(() => {
       >
         <slot />
       </div>
-    </UMain>
-
-    <AppFooter />
+    </div>
 
     <USlideover
-      v-if="!isDesktop && panels.left.enabled"
+      v-if="!isDesktop && enabled.left"
       v-model:open="leftOpen"
       side="left"
       title="Menu"
@@ -126,13 +151,17 @@ const items = computed<SplitterItem[]>(() => {
     >
       <template #body>
         <slot name="left">
-          <AppLeftPanel />
+          <component
+            :is="page.component('left')"
+            v-if="page.component('left')"
+          />
+          <AppLeftPanel v-else />
         </slot>
       </template>
     </USlideover>
 
     <USlideover
-      v-if="!isDesktop && panels.right.enabled"
+      v-if="!isDesktop && enabled.right"
       v-model:open="rightOpen"
       side="right"
       title="Details"
@@ -140,7 +169,11 @@ const items = computed<SplitterItem[]>(() => {
     >
       <template #body>
         <slot name="right">
-          <AppRightPanel />
+          <component
+            :is="page.component('right')"
+            v-if="page.component('right')"
+          />
+          <AppRightPanel v-else />
         </slot>
       </template>
     </USlideover>

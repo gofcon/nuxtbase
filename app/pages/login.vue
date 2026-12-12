@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 로그인 페이지 (layer 기본). 앱에서 같은 경로(app/pages/login.vue)로 덮어쓸 수 있음
-definePageMeta({ layout: false })
+// header / footer 없이 화면 전체 사용 (app.vue)
+definePageMeta({ layout: false, header: false, footer: false })
 
 const appConfig = useAppConfig()
 const route = useRoute()
@@ -25,7 +26,7 @@ async function loginWithGoogle() {
 </script>
 
 <template>
-  <div class="flex min-h-dvh items-center justify-center bg-muted p-4">
+  <div class="flex flex-1 items-center justify-center bg-muted p-4">
     <UCard class="w-full max-w-sm">
       <div class="flex flex-col items-center gap-3 text-center">
         <NuxtImg

@@ -58,6 +58,44 @@ export default defineNuxtConfig({
 
 sidebar 메뉴는 배열의 배열이면 그룹 사이에 구분선, `{ "type": "label" }` 항목은 그룹 제목입니다.
 
+### 화면 골격과 header 오른쪽
+
+`app.vue` 가 header / main(layout + 페이지) / footer 를 그립니다. layout 은 main 안의 구성만 담당합니다.
+
+- 패널 없는 layout(`landing`)은 header 의 패널 컨트롤러를 숨깁니다. 앱에서 패널 없는 layout 을 만들면 `app.config` 의 `header.noControllerLayouts` 에 추가합니다.
+- header / footer 숨김: `definePageMeta({ header: false, footer: false })` (예: `/login`)
+- header 오른쪽, 모든 페이지 공통: 앱에서 `app/components/AppHeaderRight.vue` 를 만들면 덮어씁니다.
+- header 오른쪽, 특정 페이지만: `#header-actions` 로 Teleport 합니다. 브라우저에서만 그려지므로 `ClientOnly` 로 감쌉니다.
+
+```vue
+<ClientOnly>
+  <Teleport to="#header-actions">
+    <UButton label="저장" @click="save" />
+  </Teleport>
+</ClientOnly>
+```
+
+앱에서 `app.vue` 를 덮어쓰면 `useSiteHead()` 를 호출해야 기본 head / SEO 가 유지됩니다.
+
+### 페이지별 패널 (`definePageMeta({ panels })`)
+
+패널 layout(`default`, `workspace`)에서 페이지마다 left / right / bottom 을 다르게 지정합니다.
+
+```ts
+definePageMeta({
+  layout: 'workspace',
+  panels: {
+    left: { open: false },                // 들어올 때 닫힌 상태
+    right: { component: 'KicsDetail' },   // 내용 지정 (전역 컴포넌트 이름)
+    bottom: false                         // 이 페이지에서 패널과 컨트롤러 없앰
+  }
+})
+```
+
+- `open`: 들어올 때 열림 / 닫힘. 이 페이지에서 사용자가 바꾼 상태는 cookie 에 저장하지 않고, `open` 이 없는 페이지로 가면 원래 상태로 돌아갑니다.
+- `component`: 전역 컴포넌트 이름(`app/components/global/` 또는 `*.global.vue`) 또는 `() => import('~/components/KicsDetail.vue')`. 없으면 `AppLeftPanel` / `AppRightPanel` / `AppBottomPanel`.
+- `false`: 패널, header 컨트롤러, 단축키가 모두 빠집니다.
+
 ### 컴포넌트 / layout / composable
 
 앱에서 같은 경로·이름으로 만들면 덮어씁니다 (예: `app/components/AppLeftPanel.vue`).

@@ -6,7 +6,7 @@
  */
 export function useAppShell(options: {
   /** left 패널이 든 splitter 의 key (splitter 를 다시 만들면 #left 요소가 바뀌므로 관찰 재연결) */
-  leftSplitterKey?: () => number
+  leftSplitterKey?: () => unknown
 } = {}) {
   const {
     isDesktop, leftOpen, rightOpen, bottomOpen, bottomActive, leftWidth,

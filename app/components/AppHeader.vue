@@ -4,7 +4,7 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 const props = withDefaults(defineProps<{
   /** 없으면 app/data/menus/header.json 메뉴 사용 */
   items?: NavigationMenuItem[]
-  /** left/right 패널 컨트롤러 표시 (패널이 없는 layout 은 false) */
+  /** left/right 패널 컨트롤러 표시. false 면 항상 숨김 (예: error 페이지) */
   controllers?: boolean
 }>(), {
   items: undefined,
@@ -15,6 +15,19 @@ const appConfig = useAppConfig()
 // 메뉴 데이터: app/data/menus/header.json (useMenu)
 const headerMenu = useMenu('header')
 const items = computed(() => props.items ?? headerMenu.value)
+
+// 컨트롤러: 현재 페이지의 layout 이 패널 없는 layout(app.config header.noControllerLayouts)이면 숨김
+// - header 는 app.vue 에 있으므로 layout 을 route meta 로 판단 (layout: false 도 패널 없음)
+const route = useRoute()
+const showControllers = computed(() => {
+  if (!props.controllers) return false
+  const layout = route.meta.layout
+  if (layout === false) return false
+  return !appConfig.header.noControllerLayouts.includes(String(layout ?? 'default'))
+})
+
+// 페이지가 패널을 끈 경우(definePageMeta({ panels: { left: false } }))도 컨트롤러 숨김
+const page = usePagePanels()
 
 const { isDesktop, leftBoundary, leftVisible, rightVisible, toggleLeft, toggleRight } = useAppPanels()
 
@@ -108,7 +121,7 @@ const controllerLeft = computed(() => maxLeft.value == null
 
       <!-- left 패널 컨트롤러 (MyHeader #collapse 참조) -->
       <UTooltip
-        v-if="controllers && appConfig.panels.left.enabled"
+        v-if="showControllers && page.enabled('left')"
         :text="leftVisible ? 'Hide left panel' : 'Show left panel'"
         :kbds="['meta', 'B']"
       >
@@ -154,6 +167,16 @@ const controllerLeft = computed(() => maxLeft.value == null
     />
 
     <template #right>
+      <!-- 특정 페이지에서만 넣는 항목: 페이지에서 Teleport (브라우저에서만 그려지므로 ClientOnly 필요)
+           <ClientOnly><Teleport to="#header-actions"><UButton label="저장" /></Teleport></ClientOnly> -->
+      <div
+        id="header-actions"
+        class="flex items-center gap-1.5 empty:hidden"
+      />
+
+      <!-- 앱 공통 항목: 앱에서 AppHeaderRight.vue 로 덮어씀 -->
+      <AppHeaderRight />
+
       <slot name="right" />
 
       <UColorModeButton />
@@ -162,7 +185,7 @@ const controllerLeft = computed(() => maxLeft.value == null
 
       <!-- right 패널 컨트롤러: left 와 대칭 (header 오른쪽 끝) -->
       <UTooltip
-        v-if="controllers && appConfig.panels.right.enabled"
+        v-if="showControllers && page.enabled('right')"
         :text="rightVisible ? 'Hide right panel' : 'Show right panel'"
         :kbds="['meta', 'alt', 'B']"
       >

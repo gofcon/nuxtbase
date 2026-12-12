@@ -23,7 +23,9 @@ export default defineAppConfig({
 
   header: {
     // header 를 화면 전체 폭으로 (false 면 --ui-container 폭)
-    fullWidth: true
+    fullWidth: true,
+    // 패널 컨트롤러를 숨길 layout (패널이 없는 layout). 앱에서 패널 없는 layout 을 만들면 추가
+    noControllerLayouts: ['landing'] as string[]
   },
 
   // 로그인 (Better Auth + Google)

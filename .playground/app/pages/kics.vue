@@ -23,5 +23,18 @@ const _scripts = [
 <template>
   <div>
     <p>KICS</p>
+
+    <!-- 데모: 이 페이지에서만 header 오른쪽에 버튼 추가 -->
+    <ClientOnly>
+      <Teleport to="#header-actions">
+        <UButton
+          label="저장"
+          icon="i-lucide-save"
+          size="sm"
+          color="neutral"
+          variant="subtle"
+        />
+      </Teleport>
+    </ClientOnly>
   </div>
 </template>

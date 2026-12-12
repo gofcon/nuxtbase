@@ -3,9 +3,11 @@ import type { NuxtError } from '#app'
 
 /**
  * 에러 페이지 (404 / 500 등). 앱에서 app/error.vue 로 덮어쓸 수 있음
- * - header / footer 는 landing layout 과 같은 구성 (패널 컨트롤러 없음)
+ * - app.vue 대신 그려지므로 header / footer / head 를 직접 구성 (패널 컨트롤러 없음)
  */
 const props = defineProps<{ error: NuxtError }>()
+
+useSiteHead()
 
 const notFound = computed(() => props.error.statusCode === 404)
 const title = computed(() => notFound.value ? '페이지를 찾을 수 없습니다' : '문제가 발생했습니다')
