@@ -140,6 +140,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
       <USplitter
         v-if="isDesktop"
         id="ws-outer"
+        :key="outer.splitterKey.value"
         ref="outer"
         :items="outerItems"
         :hit-area-margins="{ coarse: 12, fine: 4 }"
@@ -161,6 +162,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
         <template #center>
           <USplitter
             id="ws-center"
+            :key="center.splitterKey.value"
             ref="center"
             orientation="vertical"
             :items="centerItems"
@@ -195,6 +197,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
             <template #top>
               <USplitter
                 id="ws-top"
+                :key="top.splitterKey.value"
                 ref="top"
                 :items="topItems"
                 :hit-area-margins="{ coarse: 12, fine: 4 }"

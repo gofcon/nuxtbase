@@ -65,6 +65,15 @@ export function useSplitterPanels(options: {
   const layoutReady = ref(false)
   const restoreSize: Record<string, number | null> = {}
 
+  // 다른 layout 에서 화면 이동으로 들어오면 splitter 가 화면에 붙기 전(크기 0)에 배치를 계산하다 포기하고,
+  // reka-ui 는 이후 다시 계산하지 않음 → 붙은 뒤에도 배치가 없으면 key 를 바꿔 splitter 를 다시 만듦
+  const splitterKey = ref(0)
+  onMounted(() => {
+    requestAnimationFrame(() => {
+      if (!layoutReady.value) splitterKey.value++
+    })
+  })
+
   // desktop ↔ mobile 전환 시 splitter 가 다시 렌더링되므로 초기 고정 다시 적용
   watch(isDesktop, (desktop) => {
     if (desktop) layoutReady.value = false
@@ -110,7 +119,8 @@ export function useSplitterPanels(options: {
 
   function setPanelCollapsed(id: string, collapsed: boolean) {
     const panel = panelOf(id)
-    if (!panel) return
+    // 배치 계산 전에는 collapse/resize 가 실패하므로 건드리지 않음
+    if (!panel || !layoutReady.value) return
     // 드래그로 이미 같은 상태가 된 경우(state 동기화로 들어온 경우)는 건드리지 않음
     if (isPanelCollapsed(id) === collapsed) return
     if (collapsed) {
@@ -162,6 +172,8 @@ export function useSplitterPanels(options: {
 
   return {
     layoutReady,
+    /** USplitter 의 :key 에 연결 */
+    splitterKey,
     onLayout,
     onDragging,
     onCollapse: (index: number) => syncCollapsed(index, true),

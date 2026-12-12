@@ -68,6 +68,7 @@ const items = computed<SplitterItem[]>(() => {
       <USplitter
         v-if="isDesktop"
         id="app-splitter"
+        :key="group.splitterKey.value"
         ref="splitter"
         :items="items"
         :hit-area-margins="{ coarse: 12, fine: 4 }"
