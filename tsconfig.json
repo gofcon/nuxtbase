@@ -1,10 +1,11 @@
 {
   // https://nuxt.com/docs/guide/concepts/typescript
+  // layer 는 .playground 앱 기준으로 타입을 생성함 (pnpm postinstall = nuxt prepare .playground)
   "files": [],
   "references": [
-    { "path": "./.nuxt/tsconfig.app.json" },
-    { "path": "./.nuxt/tsconfig.server.json" },
-    { "path": "./.nuxt/tsconfig.shared.json" },
-    { "path": "./.nuxt/tsconfig.node.json" }
+    { "path": "./.playground/.nuxt/tsconfig.app.json" },
+    { "path": "./.playground/.nuxt/tsconfig.server.json" },
+    { "path": "./.playground/.nuxt/tsconfig.shared.json" },
+    { "path": "./.playground/.nuxt/tsconfig.node.json" }
   ]
 }

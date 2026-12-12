@@ -64,9 +64,20 @@ sidebar 메뉴는 배열의 배열이면 그룹 사이에 구분선, `{ "type": 
 
 ## 개발
 
+layer 자체를 확인할 때는 `.playground` 데모 앱을 실행합니다. `.playground` 는 앱에 포함되지 않습니다.
+
+```
+nuxtbase/
+├─ app/, server/, modules/, public/   ← 앱에 합쳐지는 layer 코드 (페이지는 /login 만)
+└─ .playground/                       ← 데모 앱 (extends: ['..']): 데모 페이지, 데모 메뉴
+```
+
 ```bash
-pnpm install
-pnpm dev        # layer 자체 미리보기
+pnpm install    # postinstall: nuxt prepare .playground
+pnpm dev        # nuxt dev .playground (루트의 .env 사용)
 pnpm lint
 pnpm typecheck
+pnpm db:push    # .env 의 DATABASE_URL DB 에 로그인 테이블 생성
 ```
+
+layer 의 기본 메뉴(`app/data/menus/*.json`)는 비어 있습니다. 앱에서 같은 이름의 파일로 채웁니다.

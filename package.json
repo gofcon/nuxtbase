@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "nuxt build",
-    "dev": "nuxt dev",
-    "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
+    "build": "nuxt build .playground --dotenv ../.env",
+    "dev": "nuxt dev .playground --dotenv ../.env",
+    "preview": "nuxt preview .playground --dotenv ../.env",
+    "postinstall": "nuxt prepare .playground",
     "lint": "eslint .",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "nuxt typecheck .playground",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio"
   },
@@ -34,5 +34,6 @@
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.14"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.23.0",
+  "main": "./nuxt.config.ts"
 }
