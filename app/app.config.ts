@@ -28,7 +28,9 @@ export default defineAppConfig({
     noControllerLayouts: ['landing'] as string[],
     // 모바일(lg 미만)에서 메뉴 버튼과 left / right 패널 컨트롤러를 화면 아래 footer 바로 옮김
     // (false 면 header 에 메뉴 버튼과 컨트롤러를 그대로 둠)
-    mobileControlsInFooter: true
+    mobileControlsInFooter: true,
+    // 모바일 메뉴 drawer 를 열 때 하위 메뉴를 모두 펼친 상태로 (메뉴 데이터의 defaultOpen: false 는 접힘)
+    mobileMenuExpanded: true
   },
 
   // 로그인 (Better Auth + Google)

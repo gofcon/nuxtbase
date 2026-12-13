@@ -16,6 +16,16 @@ const appConfig = useAppConfig()
 const headerMenu = useMenu('header')
 const items = computed(() => props.items ?? headerMenu.value)
 
+// 모바일 메뉴 drawer: 하위 메뉴를 모두 펼친 상태로 (app.config header.mobileMenuExpanded)
+// - 메뉴 데이터에서 defaultOpen: false 를 준 항목은 접힌 채로
+// - drawer 는 닫히면 없어지므로 열 때마다 처음 상태(모두 펼침)로 시작
+function expandAll(list: NavigationMenuItem[]): NavigationMenuItem[] {
+  return list.map(item => item.children?.length
+    ? { ...item, defaultOpen: item.defaultOpen ?? true, children: expandAll(item.children) }
+    : item)
+}
+const drawerItems = computed(() => appConfig.header.mobileMenuExpanded ? expandAll(items.value) : items.value)
+
 // 컨트롤러: 현재 페이지의 layout 이 패널 없는 layout(app.config header.noControllerLayouts)이면 숨김
 // - header 는 app.vue 에 있으므로 layout 을 route meta 로 판단 (layout: false 도 패널 없음)
 const route = useRoute()
@@ -220,7 +230,7 @@ const controllerLeft = computed(() => maxLeft.value == null
     <!-- 모바일 drawer 는 body 로 teleport → 일반 light/dark 테마 -->
     <template #body>
       <UNavigationMenu
-        :items="items"
+        :items="drawerItems"
         variant="link"
         color="primary"
         orientation="vertical"

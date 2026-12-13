@@ -111,7 +111,7 @@ definePageMeta({
 
 ### 모바일
 
-`app.config` 의 `header.mobileControlsInFooter` (기본 `true`) 면 모바일(lg 미만)에서 메뉴 버튼과 left / right 패널 컨트롤러가 화면 아래 footer 바로 옮겨집니다. footer 바의 버튼(left / 메뉴 / 페이지 액션 / right)은 개수와 상관없이 같은 폭의 칸에 하나씩 놓여 같은 간격으로 배치됩니다. 모바일에서 화면을 덮는 것(패널, 메뉴)은 하나만 열립니다.
+`app.config` 의 `header.mobileControlsInFooter` (기본 `true`) 면 모바일(lg 미만)에서 메뉴 버튼과 left / right 패널 컨트롤러가 화면 아래 footer 바로 옮겨집니다. footer 바는 1/4 | 1/2 | 1/4 로 나뉩니다. left / right 버튼은 패널이 없어 버튼이 빠져도 자리를 지켜 항상 같은 위치(1/8, 7/8)에 있고, 가운데 1/2 에 메뉴와 페이지 액션을 같은 간격으로 놓습니다 (메뉴만 있으면 화면 가운데, 메뉴 + 액션 1개면 4개가 같은 간격). 모바일에서 화면을 덮는 것(패널, 메뉴)은 하나만 열립니다. 메뉴 drawer 는 하위 메뉴를 모두 펼친 상태로 열립니다(`header.mobileMenuExpanded`, 기본 `true`). 특정 항목만 접어 두려면 메뉴 데이터에 `"defaultOpen": false` 를 줍니다.
 
 ### 공통 컴포넌트
 

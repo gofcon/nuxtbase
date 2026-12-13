@@ -51,66 +51,74 @@ const footerActionsGhost = [
     </UFooter>
 
     <!-- 모바일: left 패널 / 메뉴 / 페이지 액션 / right 패널 (모두 배경과 같은 ghost 버튼)
-         - 버튼마다 같은 폭의 칸을 주고 칸 가운데에 놓음 → 4개든 3개든 같은 간격 (탭 바처럼)
+         - 1/4 | 1/2 | 1/4 로 나눔. left / right 칸은 버튼이 없어도 자리를 지켜 항상 같은 위치(1/8, 7/8)
+         - 가운데 1/2 에 메뉴 + 페이지 액션을 같은 폭의 칸으로 나눠 놓음
+           (메뉴만 → 화면 가운데, 메뉴 + 액션 1개 → 4개가 같은 간격)
          - #footer-actions 는 display: contents → 그 안의 버튼도 한 칸씩 차지 -->
     <footer
       v-if="controlsInFooter"
       class="gof-header border-t border-default bg-default px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden"
       aria-label="모바일 패널 및 메뉴"
     >
-      <div class="grid auto-cols-fr grid-flow-col items-center justify-items-center">
-        <UButton
-          v-if="hasPanels && page.enabled('left')"
-          color="neutral"
-          variant="ghost"
-          square
-          class="rounded-full"
-          :aria-label="leftVisible ? 'Hide left panel' : 'Show left panel'"
-          :aria-expanded="leftVisible"
-          @click="toggleLeft"
-        >
-          <Icon
-            :name="leftVisible ? 'i-lucide-chevron-left' : 'i-lucide-chevron-right'"
-            mode="svg"
-            class="size-5 [&_path]:stroke-3"
+      <div class="grid grid-cols-[1fr_2fr_1fr] items-center justify-items-center">
+        <div class="flex justify-center">
+          <UButton
+            v-if="hasPanels && page.enabled('left')"
+            color="neutral"
+            variant="ghost"
+            square
+            class="rounded-full"
+            :aria-label="leftVisible ? 'Hide left panel' : 'Show left panel'"
+            :aria-expanded="leftVisible"
+            @click="toggleLeft"
+          >
+            <Icon
+              :name="leftVisible ? 'i-lucide-chevron-left' : 'i-lucide-chevron-right'"
+              mode="svg"
+              class="size-5 [&_path]:stroke-3"
+            />
+          </UButton>
+        </div>
+
+        <div class="grid w-full auto-cols-fr grid-flow-col items-center justify-items-center">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            square
+            class="rounded-full"
+            :icon="mobileMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'"
+            :aria-label="mobileMenuOpen ? 'Close menu' : 'Open menu'"
+            :aria-expanded="mobileMenuOpen"
+            :ui="{ leadingIcon: 'size-5' }"
+            @click="toggleMenu"
           />
-        </UButton>
 
-        <UButton
-          color="neutral"
-          variant="ghost"
-          square
-          class="rounded-full"
-          :icon="mobileMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'"
-          :aria-label="mobileMenuOpen ? 'Close menu' : 'Open menu'"
-          :aria-expanded="mobileMenuOpen"
-          :ui="{ leadingIcon: 'size-5' }"
-          @click="toggleMenu"
-        />
-
-        <!-- 페이지 액션 (<AppActions> 가 모바일에서 여기로 보냄) -->
-        <div
-          id="footer-actions"
-          class="contents"
-          :class="footerActionsGhost"
-        />
-
-        <UButton
-          v-if="hasPanels && page.enabled('right')"
-          color="neutral"
-          variant="ghost"
-          square
-          class="rounded-full"
-          :aria-label="rightVisible ? 'Hide right panel' : 'Show right panel'"
-          :aria-expanded="rightVisible"
-          @click="toggleRight"
-        >
-          <Icon
-            :name="rightVisible ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'"
-            mode="svg"
-            class="size-5 [&_path]:stroke-3"
+          <!-- 페이지 액션 (<AppActions> 가 모바일에서 여기로 보냄) -->
+          <div
+            id="footer-actions"
+            class="contents"
+            :class="footerActionsGhost"
           />
-        </UButton>
+        </div>
+
+        <div class="flex justify-center">
+          <UButton
+            v-if="hasPanels && page.enabled('right')"
+            color="neutral"
+            variant="ghost"
+            square
+            class="rounded-full"
+            :aria-label="rightVisible ? 'Hide right panel' : 'Show right panel'"
+            :aria-expanded="rightVisible"
+            @click="toggleRight"
+          >
+            <Icon
+              :name="rightVisible ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'"
+              mode="svg"
+              class="size-5 [&_path]:stroke-3"
+            />
+          </UButton>
+        </div>
       </div>
     </footer>
   </div>
