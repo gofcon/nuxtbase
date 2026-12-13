@@ -24,17 +24,16 @@ const _scripts = [
   <div>
     <p>KICS</p>
 
-    <!-- 데모: 이 페이지에서만 header 오른쪽에 버튼 추가 -->
-    <ClientOnly>
-      <Teleport to="#header-actions">
-        <UButton
-          label="저장"
-          icon="i-lucide-save"
-          size="sm"
-          color="neutral"
-          variant="subtle"
-        />
-      </Teleport>
-    </ClientOnly>
+    <!-- 데모: 이 페이지에서만 액션 버튼 추가 (데스크톱 header 오른쪽 / 모바일 footer 바) -->
+    <AppActions>
+      <UButton
+        label="저장"
+        icon="i-lucide-save"
+        size="sm"
+        color="neutral"
+        variant="subtle"
+        :ui="{ label: 'sr-only sm:not-sr-only' }"
+      />
+    </AppActions>
   </div>
 </template>

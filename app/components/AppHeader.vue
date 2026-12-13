@@ -175,8 +175,8 @@ const controllerLeft = computed(() => maxLeft.value == null
     />
 
     <template #right>
-      <!-- 특정 페이지에서만 넣는 항목: 페이지에서 Teleport (브라우저에서만 그려지므로 ClientOnly 필요)
-           <ClientOnly><Teleport to="#header-actions"><UButton label="저장" /></Teleport></ClientOnly> -->
+      <!-- 특정 페이지에서만 넣는 항목: 페이지에서 <AppActions> 로 보냄 (또는 직접 Teleport, ClientOnly 필요)
+           <AppActions><UButton label="저장" /></AppActions> (모바일은 footer 바로) -->
       <div
         id="header-actions"
         class="flex items-center gap-1.5 empty:hidden"

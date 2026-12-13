@@ -65,15 +65,21 @@ sidebar 메뉴는 배열의 배열이면 그룹 사이에 구분선, `{ "type": 
 - 패널 없는 layout(`landing`)은 header 의 패널 컨트롤러를 숨깁니다. 앱에서 패널 없는 layout 을 만들면 `app.config` 의 `header.noControllerLayouts` 에 추가합니다.
 - header / footer 숨김: `definePageMeta({ header: false, footer: false })` (예: `/login`)
 - header 오른쪽, 모든 페이지 공통: 앱에서 `app/components/AppHeaderRight.vue` 를 만들면 덮어씁니다.
-- header 오른쪽, 특정 페이지만: `#header-actions` 로 Teleport 합니다. 브라우저에서만 그려지므로 `ClientOnly` 로 감쌉니다.
+- 특정 페이지의 액션 버튼: `<AppActions>` 로 감쌉니다. 데스크톱은 header 오른쪽, 모바일은 footer 바 가운데(메뉴 버튼 옆)에 나오고 화면 크기가 바뀌면 옮겨갑니다. 브라우저에서만 그려집니다.
 
 ```vue
-<ClientOnly>
-  <Teleport to="#header-actions">
-    <UButton label="저장" @click="save" />
-  </Teleport>
-</ClientOnly>
+<AppActions>
+  <UButton icon="i-lucide-save" label="저장" :ui="{ label: 'sr-only sm:not-sr-only' }" @click="save" />
+</AppActions>
 ```
+
+| 쓰는 방법 | 데스크톱 | 모바일 |
+|---|---|---|
+| `<AppActions>` | header | footer 바 (`mobileControlsInFooter: false` 거나 `footer: false` 면 header) |
+| `<ClientOnly><Teleport to="#header-actions">` | header | header |
+| `<ClientOnly><Teleport to="#footer-actions">` | (안 보임) | footer 바 |
+
+footer 바로 간 버튼은 페이지가 준 color / variant 와 상관없이 다른 footer 버튼과 같은 ghost 모양(투명 배경, 둥근 모양, 높이 32px)이 됩니다. 모바일 footer 바는 좁으므로 주요 버튼 1~2개만 두고, 글자는 `sr-only sm:not-sr-only` 로 좁은 화면에서 숨기는 것을 권장합니다.
 
 앱에서는 `app.vue` 를 덮어쓰지 않는 것을 권장합니다. 덮어쓰면 layer 의 `app.vue` 수정이 반영되지 않습니다.
 
@@ -105,7 +111,7 @@ definePageMeta({
 
 ### 모바일
 
-`app.config` 의 `header.mobileControlsInFooter` (기본 `true`) 면 모바일(lg 미만)에서 메뉴 버튼과 left / right 패널 컨트롤러가 화면 아래 footer 바로 옮겨집니다. 모바일에서 화면을 덮는 것(패널, 메뉴)은 하나만 열립니다.
+`app.config` 의 `header.mobileControlsInFooter` (기본 `true`) 면 모바일(lg 미만)에서 메뉴 버튼과 left / right 패널 컨트롤러가 화면 아래 footer 바로 옮겨집니다. footer 바의 버튼(left / 메뉴 / 페이지 액션 / right)은 개수와 상관없이 같은 폭의 칸에 하나씩 놓여 같은 간격으로 배치됩니다. 모바일에서 화면을 덮는 것(패널, 메뉴)은 하나만 열립니다.
 
 ### 공통 컴포넌트
 
