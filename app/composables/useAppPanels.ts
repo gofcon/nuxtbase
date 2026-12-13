@@ -1,7 +1,8 @@
-import { defineAsyncComponent, resolveComponent } from 'vue'
+import { defineAsyncComponent, h, resolveComponent } from 'vue'
 import type { Component } from 'vue'
 import type { CookieRef } from '#app'
 import type { PanelSizeUnit } from './useSplitterPanels'
+import AppPanelHost from '../components/AppPanelHost.vue'
 
 export type PanelId = 'left' | 'right' | 'bottom'
 const PANEL_IDS: PanelId[] = ['left', 'right', 'bottom']
@@ -23,6 +24,11 @@ export interface PagePanelOptions {
    * - 함수: () => import('~/components/KicsDetail.vue')
    */
   component?: string | (() => Promise<Component | { default: Component }>)
+  /**
+   * true 면 패널을 빈 Teleport 대상으로 둠 → 페이지가 <AppPanelTeleport to="left"> 로 내용을 보냄
+   * (페이지의 상태를 그대로 쓰는 패널 내용. component 보다 우선)
+   */
+  teleport?: boolean
   /**
    * 이 페이지에 들어올 때의 크기 (단위는 app.config 의 sizeUnit)
    * - 이 페이지에서 드래그로 바꾼 크기는 cookie 에 저장하지 않음
@@ -106,6 +112,14 @@ export function usePanelSpecs() {
 
 const asyncPanelComponents = new WeakMap<object, Component>()
 
+// teleport: true 일 때 패널 내용 (side 를 넘긴 AppPanelHost)
+const panelHost = (side: PanelId): Component => ({ name: `AppPanelHost-${side}`, render: () => h(AppPanelHost, { side }) })
+const panelHosts: Record<PanelId, Component> = {
+  left: panelHost('left'),
+  right: panelHost('right'),
+  bottom: panelHost('bottom')
+}
+
 /**
  * 현재 페이지의 패널 설정 (definePageMeta({ panels }))
  * - router.currentRoute 기준: 화면 이동이 확정되는 즉시 반영 (layout / header 가 같은 값을 봄)
@@ -130,6 +144,7 @@ export function usePagePanels() {
   /** 페이지가 지정한 패널 내용 (없으면 undefined → layout 기본 컴포넌트). 렌더 중에 호출 */
   const component = (id: PanelId): Component | string | undefined => {
     const value = option(id)
+    if (value && value.teleport) return panelHosts[id]
     const target = value ? value.component : undefined
     if (!target) return undefined
     if (typeof target === 'string') return resolveComponent(target)
@@ -195,6 +210,17 @@ export function useAppPanels() {
   const rightOpen = useState('app-panels-right-open', () => false)
   const bottomOpen = useState('app-panels-bottom-open', () => false)
 
+  /** 모바일 메뉴(header 의 navigation drawer) 열림. header.mobileControlsInFooter 면 footer 의 메뉴 버튼이 엶 */
+  const mobileMenuOpen = useState('app-mobile-menu-open', () => false)
+
+  /** 모바일에서 화면을 덮는 것(left / right / bottom slideover, 메뉴 drawer)은 하나만 열리게 함 */
+  function closeMobileOverlays(except?: 'left' | 'right' | 'bottom' | 'menu') {
+    if (except !== 'left') leftOpen.value = false
+    if (except !== 'right') rightOpen.value = false
+    if (except !== 'bottom') bottomOpen.value = false
+    if (except !== 'menu') mobileMenuOpen.value = false
+  }
+
   /** 현재 layout 에 bottom 패널이 있는지 (workspace layout 이 설정) → header 컨트롤러 표시 여부 */
   const bottomActive = useState('app-panels-bottom-active', () => false)
 
@@ -222,19 +248,34 @@ export function useAppPanels() {
   function toggleLeft() {
     if (!page.enabled('left')) return
     if (isDesktop.value) leftCollapsed.value = !leftCollapsed.value
-    else leftOpen.value = !leftOpen.value
+    else {
+      closeMobileOverlays('left')
+      leftOpen.value = !leftOpen.value
+    }
   }
 
   function toggleRight() {
     if (!page.enabled('right')) return
     if (isDesktop.value) rightCollapsed.value = !rightCollapsed.value
-    else rightOpen.value = !rightOpen.value
+    else {
+      closeMobileOverlays('right')
+      rightOpen.value = !rightOpen.value
+    }
   }
 
   function toggleBottom() {
     if (!page.enabled('bottom')) return
     if (isDesktop.value) bottomCollapsed.value = !bottomCollapsed.value
-    else bottomOpen.value = !bottomOpen.value
+    else {
+      closeMobileOverlays('bottom')
+      bottomOpen.value = !bottomOpen.value
+    }
+  }
+
+  /** 모바일 메뉴 drawer 열기 / 닫기 (다른 모바일 패널은 닫음) */
+  function toggleMenu() {
+    closeMobileOverlays('menu')
+    mobileMenuOpen.value = !mobileMenuOpen.value
   }
 
   return {
@@ -245,6 +286,7 @@ export function useAppPanels() {
     leftOpen,
     rightOpen,
     bottomOpen,
+    mobileMenuOpen,
     bottomActive,
     leftWidth,
     leftBoundary,
@@ -253,6 +295,8 @@ export function useAppPanels() {
     bottomVisible,
     toggleLeft,
     toggleRight,
-    toggleBottom
+    toggleBottom,
+    toggleMenu,
+    closeMobileOverlays
   }
 }

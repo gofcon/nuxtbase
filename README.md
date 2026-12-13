@@ -101,6 +101,11 @@ definePageMeta({
 - `size`: 들어올 때 크기 (단위는 `app.config` 의 `sizeUnit`). 이 페이지에서 드래그로 바꾼 크기는 cookie 에 저장하지 않고, `size` 가 없는 페이지로 가면 원래 크기로 돌아갑니다.
 - `minSize` / `maxSize`: 이 페이지에서만 쓰는 드래그 범위. 없으면 `app.config` 값입니다.
 - `false`: 패널, header 컨트롤러, 단축키가 모두 빠집니다.
+- `teleport: true`: 패널을 빈 대상으로 두고, 페이지가 `<AppPanelTeleport to="left">...</AppPanelTeleport>` 로 내용을 보냅니다. 페이지의 상태를 그대로 쓸 수 있습니다 (브라우저에서만 그려짐). 직접 다루려면 `usePanelTargets()` 의 `leftTarget` / `rightTarget` / `bottomTarget` 을 씁니다.
+
+### 모바일
+
+`app.config` 의 `header.mobileControlsInFooter` (기본 `true`) 면 모바일(lg 미만)에서 메뉴 버튼과 left / right 패널 컨트롤러가 화면 아래 footer 바로 옮겨집니다. 모바일에서 화면을 덮는 것(패널, 메뉴)은 하나만 열립니다.
 
 ### 컴포넌트 / layout / composable
 

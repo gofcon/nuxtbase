@@ -1,6 +1,5 @@
 /**
  * layout 공통 동작 (default / workspace layout 에서 한 번씩 호출)
- * - lg(1024px) 기준 desktop / mobile 판별
  * - left 패널(id="left") 실제 폭 측정 → header 의 left 컨트롤러가 경계선 위치를 따라감
  * - 단축키 (VS Code 와 동일): Ctrl+B = left, Ctrl+Alt+B = right, Ctrl+J = bottom(workspace)
  */
@@ -9,21 +8,9 @@ export function useAppShell(options: {
   leftSplitterKey?: () => unknown
 } = {}) {
   const {
-    isDesktop, leftOpen, rightOpen, bottomOpen, bottomActive, leftWidth,
+    isDesktop, bottomActive, leftWidth,
     toggleLeft, toggleRight, toggleBottom
   } = useAppPanels()
-
-  // ---- desktop / mobile ----
-  onMounted(() => {
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const update = () => {
-      isDesktop.value = mq.matches
-      if (mq.matches) leftOpen.value = rightOpen.value = bottomOpen.value = false
-    }
-    update()
-    mq.addEventListener('change', update)
-    onBeforeUnmount(() => mq.removeEventListener('change', update))
-  })
 
   // ---- left 패널 폭 측정 ----
   let leftObserver: ResizeObserver | undefined

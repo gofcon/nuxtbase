@@ -29,7 +29,12 @@ const showControllers = computed(() => {
 // 페이지가 패널을 끈 경우(definePageMeta({ panels: { left: false } }))도 컨트롤러 숨김
 const page = usePagePanels()
 
-const { isDesktop, leftBoundary, leftVisible, rightVisible, toggleLeft, toggleRight } = useAppPanels()
+const { isDesktop, leftBoundary, leftVisible, rightVisible, mobileMenuOpen, toggleLeft, toggleRight } = useAppPanels()
+
+// 모바일 컨트롤을 footer 바로 옮기는 경우: header 의 메뉴 버튼과 패널 컨트롤러는 lg 이상에서만 표시
+// - 메뉴 drawer 는 footer 의 메뉴 버튼이 엶 (mobileMenuOpen 공유)
+const controlsInFooter = computed(() => appConfig.header.mobileControlsInFooter)
+const controllerVisibility = computed(() => controlsInFooter.value ? 'hidden lg:inline-flex' : undefined)
 
 // desktop 에서는 컨트롤러를 left 패널 경계선 위(header 세로 가운데)에 고정
 // - x: left 패널 경계(leftBoundary) → header 와 main 이 모두 full width 라 x 좌표가 같음
@@ -96,7 +101,9 @@ const controllerLeft = computed(() => maxLeft.value == null
 <template>
   <!-- gof-header: light/dark 공통 gof 배경 + 내부 토큰 재정의 (main.css) -->
   <UHeader
+    v-model:open="mobileMenuOpen"
     mode="drawer"
+    :toggle="controlsInFooter ? false : undefined"
     class="gof-header"
     :ui="{
       root: 'bg-default border-transparent backdrop-blur-none',
@@ -114,9 +121,10 @@ const controllerLeft = computed(() => maxLeft.value == null
           :alt="appConfig.site.name"
           width="32"
           height="32"
-          class="size-8 rounded-sm"
+          class="size-7 rounded-sm sm:size-8"
         />
-        <span class="text-lg font-bold text-highlighted">{{ appConfig.site.name }}</span>
+        <!-- 작은 화면에서는 로고만 (사이트명 숨김) -->
+        <span class="hidden text-lg font-bold text-highlighted sm:inline">{{ appConfig.site.name }}</span>
       </NuxtLink>
 
       <!-- left 패널 컨트롤러 (MyHeader #collapse 참조) -->
@@ -133,7 +141,7 @@ const controllerLeft = computed(() => maxLeft.value == null
           size="sm"
           square
           class="rounded-full [--ui-primary:var(--ui-color-primary-600)]"
-          :class="alignToBoundary ? 'absolute top-1/2 z-10 -translate-1/2' : 'ms-2'"
+          :class="[controllerVisibility, alignToBoundary ? 'absolute top-1/2 z-10 -translate-1/2' : 'ms-2']"
           :style="alignToBoundary ? { left: controllerLeft } : undefined"
           :aria-label="leftVisible ? 'Hide left panel' : 'Show left panel'"
           :aria-expanded="leftVisible"
@@ -195,6 +203,7 @@ const controllerLeft = computed(() => maxLeft.value == null
           size="sm"
           square
           class="ms-1 rounded-full"
+          :class="controllerVisibility"
           :aria-label="rightVisible ? 'Hide right panel' : 'Show right panel'"
           :aria-expanded="rightVisible"
           @click="toggleRight"

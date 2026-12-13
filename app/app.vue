@@ -12,14 +12,15 @@ const route = useRoute()
 
 <template>
   <UApp>
-    <div class="flex min-h-dvh flex-col has-data-app-fixed:h-dvh">
+    <div class="flex min-h-dvh flex-col has-data-app-fixed:h-dvh has-data-app-fixed:overflow-hidden">
       <AppHeader
         v-if="route.meta.header !== false"
         class="shrink-0"
       />
 
-      <!-- min-h-0: UMain 기본 min-h(100vh - header)를 없애고 flex-1 로 남은 높이만 채움 (footer 만큼 넘치지 않게) -->
-      <UMain class="flex min-h-0 flex-1 flex-col">
+      <!-- min-h-0: UMain 기본 min-h(100vh - header)를 없애고 flex-1 로 남은 높이만 채움 (footer 만큼 넘치지 않게)
+           overflow-hidden 은 고정 패널 layout 일 때만 (landing 의 sticky 요소가 깨지지 않게) -->
+      <UMain class="flex min-h-0 flex-1 flex-col has-data-app-fixed:overflow-hidden">
         <NuxtLayout>
           <NuxtPage />
         </NuxtLayout>
