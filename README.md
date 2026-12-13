@@ -107,6 +107,15 @@ definePageMeta({
 
 `app.config` 의 `header.mobileControlsInFooter` (기본 `true`) 면 모바일(lg 미만)에서 메뉴 버튼과 left / right 패널 컨트롤러가 화면 아래 footer 바로 옮겨집니다. 모바일에서 화면을 덮는 것(패널, 메뉴)은 하나만 열립니다.
 
+### 공통 컴포넌트
+
+- `IconText`: 제목이나 라벨처럼 글자만 있는 곳에 아이콘 + 글자.
+  `<IconText as="h3" icon="i-lucide-align-left" icon-class="text-primary">목차</IconText>`
+  - 아이콘 크기는 글자 크기를 따라갑니다(1.15em). `icon-class="size-5"` 처럼 넘기면 그 값이 이깁니다.
+  - 화면이 좁을 때 아이콘만 보이려면 `label-class="sr-only sm:not-sr-only"`. 글자는 화면에서만 숨고 스크린리더(sr)는 계속 읽습니다 (`hidden` 은 스크린리더에서도 사라지므로 쓰지 않음).
+  - `icon-position="right"`, `:truncate="false"`, `as` 에 태그나 컴포넌트(`NuxtLink` 등)를 넘길 수 있습니다.
+  - 아이콘만 쓸 때는 `UIcon`, 클릭하는 요소는 `UButton`, 상태 표시는 `UBadge` 를 씁니다.
+
 ### 컴포넌트 / layout / composable
 
 앱에서 같은 경로·이름으로 만들면 덮어씁니다 (예: `app/components/AppLeftPanel.vue`).

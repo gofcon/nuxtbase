@@ -18,7 +18,13 @@ const count = ref(0)
 
 <template>
   <div class="p-4">
-    <p>Panels demo</p>
+    <IconText
+      as="h2"
+      icon="i-lucide-columns-3"
+      class="flex text-lg font-bold"
+      label="Panels demo"
+      label-class="sr-only sm:not-sr-only"
+    />
     <UButton
       class="mt-2"
       size="sm"
@@ -28,9 +34,14 @@ const count = ref(0)
 
     <AppPanelTeleport to="left">
       <div class="p-4 text-sm">
-        <p class="font-semibold text-highlighted">
+        <IconText
+          as="h3"
+          icon="i-lucide-panel-left"
+          icon-class="text-primary"
+          class="font-semibold text-highlighted"
+        >
           Teleport 로 보낸 left 패널
-        </p>
+        </IconText>
         <p class="mt-1 text-muted">
           페이지의 count: {{ count }}
         </p>
