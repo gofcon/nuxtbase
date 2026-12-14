@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PanelId } from '../composables/useAppPanels'
+import type { PanelId } from '../../composables/useAppPanels'
 
 /**
  * 패널 Teleport 대상 (page meta 의 teleport: true 일 때 layout 이 패널 내용으로 그림)

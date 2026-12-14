@@ -5,9 +5,13 @@
 export function useSiteHead() {
   const { site } = useAppConfig()
   const url = useRequestURL()
+  // html lang, og:locale 은 현재 언어 (i18n 의 locales[].language, 예: ko-KR)
+  // - 앱이 locales 를 file 만 적어 다시 정의하면 language 가 빈 값으로 합쳐짐 → 그때는 code (ko, en)
+  const { localeProperties } = useI18n()
+  const lang = computed(() => localeProperties.value.language || localeProperties.value.code)
 
   useHead({
-    htmlAttrs: { lang: site.lang },
+    htmlAttrs: { lang: () => lang.value },
     // 페이지 제목이 있으면 '<제목> | <사이트명>', 없으면 사이트명
     titleTemplate: title => title && title !== site.name ? `${title} | ${site.name}` : site.name,
     meta: [
@@ -30,7 +34,7 @@ export function useSiteHead() {
     ogTitle: site.name,
     ogDescription: site.description,
     ogType: 'website',
-    ogLocale: site.lang,
+    ogLocale: () => lang.value.replace('-', '_'),
     // og:image 는 절대 주소여야 함
     ogImage: new URL(site.ogImage, url.origin).href,
     twitterCard: 'summary'

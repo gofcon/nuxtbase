@@ -6,8 +6,9 @@ definePageMeta({ layout: false, header: false, footer: false })
 const appConfig = useAppConfig()
 const route = useRoute()
 const { signIn } = useAuth()
+const { t } = useI18n()
 
-useSeoMeta({ title: '로그인' })
+useSeoMeta({ title: () => t('nuxtbase.user.login') })
 
 const loading = ref(false)
 // Google 에서 실패하고 돌아오면 ?error=... 가 붙음
@@ -19,7 +20,7 @@ async function loginWithGoogle() {
   try {
     await signIn('google', safeRedirect(route.query.redirect, appConfig.auth.home))
   } catch (e) {
-    error.value = (e as { message?: string })?.message || '로그인을 시작하지 못했습니다.'
+    error.value = (e as { message?: string })?.message || t('nuxtbase.login.startFailed')
     loading.value = false
   }
 }
@@ -37,10 +38,10 @@ async function loginWithGoogle() {
           class="size-12 rounded-md"
         />
         <h1 class="text-xl font-bold text-highlighted">
-          {{ appConfig.site.name }} 로그인
+          {{ $t('nuxtbase.login.title', { name: appConfig.site.name }) }}
         </h1>
         <p class="text-sm text-muted">
-          회사 Google 계정으로 로그인하세요.
+          {{ $t('nuxtbase.login.description') }}
         </p>
       </div>
 
@@ -49,7 +50,7 @@ async function loginWithGoogle() {
         color="error"
         variant="subtle"
         icon="i-lucide-circle-alert"
-        :description="`로그인에 실패했습니다. (${error})`"
+        :description="$t('nuxtbase.login.failed', { error })"
         class="mt-6"
       />
 
@@ -63,15 +64,12 @@ async function loginWithGoogle() {
         class="mt-6"
         @click="loginWithGoogle"
       >
-        Google 로 계속하기
+        {{ $t('nuxtbase.login.google') }}
       </UButton>
 
       <div class="mt-4 text-center">
-        <ULink
-          to="/"
-          class="text-sm text-muted"
-        >
-          홈으로
+        <ULink to="/" class="text-sm text-muted">
+          {{ $t('nuxtbase.login.home') }}
         </ULink>
       </div>
     </UCard>

@@ -24,11 +24,7 @@ const target = computed(() => {
 <template>
   <ClientOnly>
     <!-- defer: footer 는 페이지보다 뒤에 그려지므로 대상이 생긴 뒤에 붙임 -->
-    <Teleport
-      v-if="target"
-      :to="target"
-      defer
-    >
+    <Teleport v-if="target" :to="target" defer>
       <slot />
     </Teleport>
   </ClientOnly>

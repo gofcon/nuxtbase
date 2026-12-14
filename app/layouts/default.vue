@@ -102,10 +102,7 @@ const items = computed<SplitterItem[]>(() => {
         <template #left>
           <div class="flex-1 overflow-y-auto bg-elevated/25">
             <slot name="left">
-              <component
-                :is="page.component('left')"
-                v-if="page.component('left')"
-              />
+              <component :is="page.component('left')" v-if="page.component('left')" />
               <AppLeftPanel v-else />
             </slot>
           </div>
@@ -120,10 +117,7 @@ const items = computed<SplitterItem[]>(() => {
         <template #right>
           <div class="flex-1 overflow-y-auto bg-elevated/25">
             <slot name="right">
-              <component
-                :is="page.component('right')"
-                v-if="page.component('right')"
-              />
+              <component :is="page.component('right')" v-if="page.component('right')" />
               <AppRightPanel v-else />
             </slot>
           </div>
@@ -140,15 +134,12 @@ const items = computed<SplitterItem[]>(() => {
       v-if="!isDesktop && enabled.left"
       v-model:open="leftOpen"
       side="left"
-      title="Menu"
+      :title="$t('nuxtbase.panel.left')"
       :ui="{ content: 'max-w-xs' }"
     >
       <template #body>
         <slot name="left">
-          <component
-            :is="page.component('left')"
-            v-if="page.component('left')"
-          />
+          <component :is="page.component('left')" v-if="page.component('left')" />
           <AppLeftPanel v-else />
         </slot>
       </template>
@@ -158,15 +149,12 @@ const items = computed<SplitterItem[]>(() => {
       v-if="!isDesktop && enabled.right"
       v-model:open="rightOpen"
       side="right"
-      title="Details"
+      :title="$t('nuxtbase.panel.right')"
       :ui="{ content: 'max-w-xs' }"
     >
       <template #body>
         <slot name="right">
-          <component
-            :is="page.component('right')"
-            v-if="page.component('right')"
-          />
+          <component :is="page.component('right')" v-if="page.component('right')" />
           <AppRightPanel v-else />
         </slot>
       </template>

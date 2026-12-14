@@ -15,8 +15,6 @@ export default defineAppConfig({
     description: 'GOF Nuxt base layer',
     // 링크 공유 미리보기 이미지 (public 경로)
     ogImage: '/android-chrome-512x512.png',
-    // html lang, og:locale
-    lang: 'ko',
     // 모바일 브라우저 주소창 색 (gof-500)
     themeColor: '#505f6d'
   },

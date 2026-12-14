@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PanelId } from '../composables/useAppPanels'
+import type { PanelId } from '../../composables/useAppPanels'
 
 /**
  * 페이지 내용을 패널로 보냄 (page meta 에 panels.<to>.teleport: true 필요)
@@ -13,10 +13,7 @@ const target = usePanelTargets().target(props.to)
 
 <template>
   <ClientOnly>
-    <Teleport
-      v-if="target"
-      :to="target"
-    >
+    <Teleport v-if="target" :to="target">
       <slot />
     </Teleport>
   </ClientOnly>

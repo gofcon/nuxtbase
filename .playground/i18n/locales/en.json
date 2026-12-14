@@ -1,0 +1,17 @@
+{
+  "menu": {
+    "archives": "Archives",
+    "kics": "Insurance enforcement rules, appendix [22]",
+    "panels": "Panels",
+    "panelsDemo": "Per-page panel settings demo",
+    "home": "Home",
+    "docs": "Docs",
+    "guide": "Guide",
+    "help": "Help"
+  },
+  "demo": {
+    "save": "Save",
+    "teleportTitle": "Left panel content sent with Teleport",
+    "count": "Page count: {count}"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "nuxtbase": {
+    "panel": {
+      "showLeft": "Show left panel",
+      "hideLeft": "Hide left panel",
+      "showRight": "Show right panel",
+      "hideRight": "Hide right panel",
+      "left": "Menu",
+      "right": "Details",
+      "bottom": "Output",
+      "bottomResize": "Drag: resize · Double-click: collapse (Ctrl+J)",
+      "bottomExpand": "Double-click: expand (Ctrl+J)",
+      "rightPlaceholder": "Details / table of contents",
+      "bottomPlaceholder": "Logs / results"
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu",
+      "search": "Search menu",
+      "clearSearch": "Clear search",
+      "noResults": "No results found.",
+      "mobileBar": "Mobile panels and menu"
+    },
+    "user": {
+      "login": "Log in",
+      "logout": "Log out",
+      "language": "Language"
+    },
+    "login": {
+      "title": "Log in to {name}",
+      "description": "Log in with your Google account.",
+      "google": "Continue with Google",
+      "startFailed": "Could not start login.",
+      "failed": "Login failed. ({error})",
+      "home": "Home"
+    },
+    "error": {
+      "notFound": "Page not found",
+      "notFoundDescription": "The page may have moved or been deleted. Please check the address.",
+      "unknown": "Something went wrong",
+      "unknownDescription": "Please try again later. If the problem continues, contact your administrator.",
+      "home": "Home",
+      "retry": "Try again"
+    },
+    "api": {
+      "requestFailed": "Request failed ({status})"
+    }
+  }
+}

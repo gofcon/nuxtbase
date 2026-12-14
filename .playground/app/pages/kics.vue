@@ -27,7 +27,7 @@ const _scripts = [
     <!-- 데모: 이 페이지에서만 액션 버튼 추가 (데스크톱 header 오른쪽 / 모바일 footer 바) -->
     <AppActions>
       <UButton
-        label="저장"
+        :label="$t('demo.save')"
         icon="i-lucide-save"
         size="sm"
         color="neutral"

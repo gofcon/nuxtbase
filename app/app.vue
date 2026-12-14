@@ -6,17 +6,15 @@
 // - 앱은 이 파일을 덮어쓰지 않는 것을 권장 (덮어쓰면 layer 의 수정이 반영되지 않음)
 //   공통 모달 등은 AppOverlays.vue, 앱 시작 시 동작은 plugin 으로
 useSiteHead()
+const uiLocale = useUiLocale()
 
 const route = useRoute()
 </script>
 
 <template>
-  <UApp>
+  <UApp :locale="uiLocale">
     <div class="flex min-h-dvh flex-col has-data-app-fixed:h-dvh has-data-app-fixed:overflow-hidden">
-      <AppHeader
-        v-if="route.meta.header !== false"
-        class="shrink-0"
-      />
+      <AppHeader v-if="route.meta.header !== false" class="shrink-0" />
 
       <!-- min-h-0: UMain 기본 min-h(100vh - header)를 없애고 flex-1 로 남은 높이만 채움 (footer 만큼 넘치지 않게)
            overflow-hidden 은 고정 패널 layout 일 때만 (landing 의 sticky 요소가 깨지지 않게) -->
@@ -26,10 +24,7 @@ const route = useRoute()
         </NuxtLayout>
       </UMain>
 
-      <AppFooter
-        v-if="route.meta.footer !== false"
-        class="shrink-0"
-      />
+      <AppFooter v-if="route.meta.footer !== false" class="shrink-0" />
     </div>
 
     <!-- 앱 공통 모달 등: 앱에서 AppOverlays.vue 로 덮어씀 -->

@@ -1,19 +1,19 @@
 [
   {
-    "label": "Archives",
+    "label": "menu.archives",
     "icon": "i-lucide-book-open",
     "children": [
       {
         "label": "KICS",
-        "description": "보험시행세칙 별표[22]",
+        "description": "menu.kics",
         "icon": "i-lucide-house",
         "to": "/kics"
       },
       {
         "icon": "i-lucide-house",
-        "label": "Panels",
+        "label": "menu.panels",
         "to": "/panels",
-        "description": "페이지별 패널 설정 데모"
+        "description": "menu.panelsDemo"
       },
       {
         "label": "Basel",

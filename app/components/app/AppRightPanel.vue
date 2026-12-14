@@ -5,7 +5,7 @@
       Right panel
     </p>
     <p class="mt-1 text-sm text-muted">
-      상세 정보 / 목차 영역
+      {{ $t('nuxtbase.panel.rightPlaceholder') }}
     </p>
   </div>
 </template>

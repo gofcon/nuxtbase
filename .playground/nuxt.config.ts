@@ -11,6 +11,14 @@ export default defineNuxtConfig({
     '/': { prerender: true }
   },
 
+  // 앱 번역(i18n/locales): layer 번역(nuxtbase.*)과 합쳐짐. 앱에서도 이렇게 locales 의 file 만 적으면 됨
+  i18n: {
+    locales: [
+      { code: 'ko', file: 'ko.json' },
+      { code: 'en', file: 'en.json' }
+    ]
+  },
+
   compatibilityDate: '2026-06-30',
 
   eslint: {

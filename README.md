@@ -11,7 +11,18 @@ export default defineNuxtConfig({
 })
 ```
 
-앱에는 `@nuxt/ui`, `@nuxt/image`, `tailwindcss` 를 설치해야 합니다.
+앱에는 `@nuxt/ui`, `@nuxt/image`, `@nuxtjs/i18n`, `tailwindcss` 를 설치해야 합니다.
+
+### 아이콘
+
+아이콘 데이터는 `@iconify-json/<세트>` 패키지로 설치되어 있어 외부 요청 없이 그려집니다 (화면에 쓴 아이콘만 포함). 앱에서 쓰려면 앱에도 같은 패키지를 설치합니다.
+
+| 세트 | 이름 예 | 용도 |
+|---|---|---|
+| Lucide | `i-lucide-house` | 기본 (Nuxt UI 내부 아이콘과 같은 세트) |
+| Tabler | `i-tabler-receipt` | lucide 에 없는 아이콘 (같은 선 두께 2 스타일) |
+| Phosphor | `i-ph-caret-left-bold` | 두께·채움 변형 (`-thin` `-light` `-bold` `-fill` `-duotone`) |
+| Simple Icons | `i-simple-icons-google` | 브랜드 로고 (단색) |
 
 ## 포함 기능
 
@@ -23,6 +34,7 @@ export default defineNuxtConfig({
 | Layout `workspace` | left \| (main \| right) / bottom 중첩 splitter |
 | Sidebar | `AppSidebar`(틀) + `AppSidebarMenu`(메뉴, 검색, 아이콘 모드) |
 | Footer | copyright |
+| 다국어 | `@nuxtjs/i18n` 한국어(기본) / 영어, 사용자 메뉴에서 언어 선택 |
 
 단축키: `Ctrl+B` left, `Ctrl+Alt+B` right, `Ctrl+J` bottom(workspace) 패널 접기/펼치기.
 
@@ -57,6 +69,34 @@ export default defineNuxtConfig({
 ```
 
 sidebar 메뉴는 배열의 배열이면 그룹 사이에 구분선, `{ "type": "label" }` 항목은 그룹 제목입니다.
+
+`label` / `description` 에 번역 키(`"menu.home"`)를 적으면 현재 언어로 번역됩니다. 키가 아닌 일반 문자열은 그대로 표시됩니다.
+
+### 다국어 (`@nuxtjs/i18n`)
+
+- 언어: 한국어(`ko`, 기본) / 영어(`en`). URL 은 언어와 상관없이 같습니다 (`no_prefix`).
+- 언어 결정: cookie(`i18n_locale`) → 없으면 브라우저 언어 → 없으면 `ko`. 로그인 후 사용자 메뉴의 "언어" 에서 바꾸면 cookie 에 저장됩니다.
+- layer 문구의 키는 `nuxtbase.*` 입니다 (`i18n/locales/ko.json`, `en.json`). Nuxt UI 컴포넌트 자체 문구(닫기 등)와 html `lang` 도 현재 언어를 따릅니다.
+- 앱의 번역: 앱의 `i18n/locales/<code>.json` 에 두고 `nuxt.config.ts` 에 파일만 적으면 layer 번역과 합쳐집니다. 같은 키를 적으면 앱의 문구가 우선합니다 (layer 문구 바꾸기).
+
+```ts
+// 앱의 nuxt.config.ts
+export default defineNuxtConfig({
+  i18n: {
+    locales: [
+      { code: 'ko', file: 'ko.json' },
+      { code: 'en', file: 'en.json' }
+    ]
+  }
+})
+```
+
+```vue
+<UButton :label="$t('order.save')" />
+<script setup lang="ts">
+const { t } = useI18n()
+</script>
+```
 
 ### 화면 골격과 header 오른쪽
 
@@ -124,7 +164,12 @@ definePageMeta({
 
 ### 컴포넌트 / layout / composable
 
-앱에서 같은 경로·이름으로 만들면 덮어씁니다 (예: `app/components/AppLeftPanel.vue`).
+layer 의 컴포넌트 위치:
+
+- `app/components/app/App*.vue`: 화면 골격(header, footer, 패널, 사용자 메뉴, 액션 등). 이름은 파일 이름 그대로 `AppHeader`, `AppLeftPanel` …
+- `app/components/*.vue`: 화면 어디서나 쓰는 범용 부품 (`IconText`)
+
+앱에서 **같은 이름**의 컴포넌트를 만들면 덮어씁니다. 덮어쓰기는 경로가 아니라 이름으로 정해지므로 `app/components/AppLeftPanel.vue` 든 `app/components/app/AppLeftPanel.vue` 든 됩니다.
 
 ## 개발
 

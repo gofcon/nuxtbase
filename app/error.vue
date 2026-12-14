@@ -8,12 +8,14 @@ import type { NuxtError } from '#app'
 const props = defineProps<{ error: NuxtError }>()
 
 useSiteHead()
+const uiLocale = useUiLocale()
 
+const { t } = useI18n()
 const notFound = computed(() => props.error.statusCode === 404)
-const title = computed(() => notFound.value ? '페이지를 찾을 수 없습니다' : '문제가 발생했습니다')
+const title = computed(() => notFound.value ? t('nuxtbase.error.notFound') : t('nuxtbase.error.unknown'))
 const description = computed(() => notFound.value
-  ? '주소가 바뀌었거나 삭제된 페이지입니다. 주소를 다시 확인해 주세요.'
-  : '잠시 후 다시 시도해 주세요. 문제가 계속되면 관리자에게 알려 주세요.'
+  ? t('nuxtbase.error.notFoundDescription')
+  : t('nuxtbase.error.unknownDescription')
 )
 
 useSeoMeta({ title: () => `${props.error.statusCode} ${title.value}` })
@@ -23,7 +25,7 @@ const detail = import.meta.dev ? props.error.message : undefined
 </script>
 
 <template>
-  <UApp>
+  <UApp :locale="uiLocale">
     <div class="flex min-h-dvh flex-col">
       <AppHeader :controllers="false" />
 
@@ -45,7 +47,7 @@ const detail = import.meta.dev ? props.error.message : undefined
               icon="i-lucide-house"
               @click="clearError({ redirect: '/' })"
             >
-              홈으로
+              {{ $t('nuxtbase.error.home') }}
             </UButton>
             <UButton
               v-if="!notFound"
@@ -54,7 +56,7 @@ const detail = import.meta.dev ? props.error.message : undefined
               variant="outline"
               @click="reloadNuxtApp()"
             >
-              다시 시도
+              {{ $t('nuxtbase.error.retry') }}
             </UButton>
           </div>
         </div>

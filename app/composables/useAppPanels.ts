@@ -2,7 +2,7 @@ import { defineAsyncComponent, h, resolveComponent } from 'vue'
 import type { Component } from 'vue'
 import type { CookieRef } from '#app'
 import type { PanelSizeUnit } from './useSplitterPanels'
-import AppPanelHost from '../components/AppPanelHost.vue'
+import AppPanelHost from '../components/app/AppPanelHost.vue'
 
 export type PanelId = 'left' | 'right' | 'bottom'
 const PANEL_IDS: PanelId[] = ['left', 'right', 'bottom']

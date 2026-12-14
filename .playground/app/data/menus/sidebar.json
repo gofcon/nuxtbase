@@ -1,12 +1,12 @@
 [
   [
-    { "label": "Home", "icon": "i-lucide-house", "to": "/" },
+    { "label": "menu.home", "icon": "i-lucide-house", "to": "/" },
     { "label": "KICS", "icon": "i-lucide-table-2", "to": "/kics" }
   ],
   [
-    { "label": "Docs", "type": "label" },
+    { "label": "menu.docs", "type": "label" },
     {
-      "label": "Guide",
+      "label": "menu.guide",
       "icon": "i-lucide-book-open",
       "defaultOpen": true,
       "children": [
@@ -41,6 +41,6 @@
   ],
   [
     { "label": "GitHub", "icon": "i-simple-icons-github", "badge": "6k", "to": "https://github.com/nuxt/ui", "target": "_blank" },
-    { "label": "Help", "icon": "i-lucide-circle-help", "disabled": true }
+    { "label": "menu.help", "icon": "i-lucide-circle-help", "disabled": true }
   ]
 ]

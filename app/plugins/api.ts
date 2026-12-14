@@ -11,7 +11,7 @@ declare module 'ofetch' {
   }
 }
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
   const requestFetch = useRequestFetch()
   const toast = useToast()
   const { auth } = useAppConfig()
@@ -30,7 +30,7 @@ export default defineNuxtPlugin(() => {
       toast.add({
         color: 'error',
         icon: 'i-lucide-circle-alert',
-        title: `요청 실패 (${response.status})`,
+        title: nuxtApp.$i18n.t('nuxtbase.api.requestFailed', { status: response.status }),
         description: data?.statusMessage || data?.message || response.statusText
       })
     }

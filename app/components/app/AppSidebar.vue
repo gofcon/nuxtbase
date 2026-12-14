@@ -19,10 +19,7 @@ defineSlots<{
 <template>
   <div class="flex h-full min-h-0 flex-col">
     <div v-if="$slots.header" class="shrink-0 border-b border-default p-2">
-      <slot
-        name="header"
-        :collapsed="collapsed"
-      />
+      <slot name="header" :collapsed="collapsed" />
     </div>
 
     <!-- 아이콘 모드 폭 = p-2(8) + 아이콘 링크(32) + p-2(8) = 48px = app.config panels.left.minSize -->
@@ -31,10 +28,7 @@ defineSlots<{
     </div>
 
     <div v-if="$slots.footer" class="shrink-0 border-t border-default p-2">
-      <slot
-        name="footer"
-        :collapsed="collapsed"
-      />
+      <slot name="footer" :collapsed="collapsed" />
     </div>
   </div>
 </template>

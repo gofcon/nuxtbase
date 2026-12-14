@@ -182,10 +182,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
         <template #left>
           <div class="flex-1 overflow-y-auto bg-elevated/25">
             <slot name="left">
-              <component
-                :is="page.component('left')"
-                v-if="page.component('left')"
-              />
+              <component :is="page.component('left')" v-if="page.component('left')" />
               <AppLeftPanel v-else />
             </slot>
           </div>
@@ -216,7 +213,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
                 v-if="enabled.bottom"
                 class="absolute left-1/2 z-10 flex h-4 w-10 -translate-x-1/2 items-center justify-center rounded-full bg-default text-dimmed ring ring-default transition-colors group-data-[state=drag]:text-primary group-data-[state=drag]:ring-primary group-data-[state=hover]:text-primary group-data-[state=hover]:ring-primary"
                 :class="bottomVisible ? 'top-1/2 -translate-y-1/2' : 'bottom-0'"
-                :title="bottomVisible ? '드래그: 크기 조절 · 더블클릭: 접기 (Ctrl+J)' : '더블클릭: 펼치기 (Ctrl+J)'"
+                :title="bottomVisible ? $t('nuxtbase.panel.bottomResize') : $t('nuxtbase.panel.bottomExpand')"
                 @dblclick="toggleBottom"
               >
                 <UIcon
@@ -249,10 +246,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
                 <template #right>
                   <div class="flex-1 overflow-y-auto bg-elevated/25">
                     <slot name="right">
-                      <component
-                        :is="page.component('right')"
-                        v-if="page.component('right')"
-                      />
+                      <component :is="page.component('right')" v-if="page.component('right')" />
                       <AppRightPanel v-else />
                     </slot>
                   </div>
@@ -263,10 +257,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
             <template #bottom>
               <div class="flex-1 overflow-y-auto bg-elevated/25">
                 <slot name="bottom">
-                  <component
-                    :is="page.component('bottom')"
-                    v-if="page.component('bottom')"
-                  />
+                  <component :is="page.component('bottom')" v-if="page.component('bottom')" />
                   <AppBottomPanel v-else />
                 </slot>
               </div>
@@ -285,15 +276,12 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
       v-if="!isDesktop && enabled.left"
       v-model:open="leftOpen"
       side="left"
-      title="Menu"
+      :title="$t('nuxtbase.panel.left')"
       :ui="{ content: 'max-w-xs' }"
     >
       <template #body>
         <slot name="left">
-          <component
-            :is="page.component('left')"
-            v-if="page.component('left')"
-          />
+          <component :is="page.component('left')" v-if="page.component('left')" />
           <AppLeftPanel v-else />
         </slot>
       </template>
@@ -303,15 +291,12 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
       v-if="!isDesktop && enabled.right"
       v-model:open="rightOpen"
       side="right"
-      title="Details"
+      :title="$t('nuxtbase.panel.right')"
       :ui="{ content: 'max-w-xs' }"
     >
       <template #body>
         <slot name="right">
-          <component
-            :is="page.component('right')"
-            v-if="page.component('right')"
-          />
+          <component :is="page.component('right')" v-if="page.component('right')" />
           <AppRightPanel v-else />
         </slot>
       </template>
@@ -321,14 +306,11 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
       v-if="!isDesktop && enabled.bottom"
       v-model:open="bottomOpen"
       side="bottom"
-      title="Output"
+      :title="$t('nuxtbase.panel.bottom')"
     >
       <template #body>
         <slot name="bottom">
-          <component
-            :is="page.component('bottom')"
-            v-if="page.component('bottom')"
-          />
+          <component :is="page.component('bottom')" v-if="page.component('bottom')" />
           <AppBottomPanel v-else />
         </slot>
       </template>

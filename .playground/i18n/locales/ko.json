@@ -1,0 +1,17 @@
+{
+  "menu": {
+    "archives": "자료실",
+    "kics": "보험시행세칙 별표[22]",
+    "panels": "패널",
+    "panelsDemo": "페이지별 패널 설정 데모",
+    "home": "홈",
+    "docs": "문서",
+    "guide": "가이드",
+    "help": "도움말"
+  },
+  "demo": {
+    "save": "저장",
+    "teleportTitle": "Teleport 로 보낸 left 패널",
+    "count": "페이지의 count: {count}"
+  }
+}

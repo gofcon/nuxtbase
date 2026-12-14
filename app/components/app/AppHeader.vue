@@ -121,11 +121,7 @@ const controllerLeft = computed(() => maxLeft.value == null
     }"
   >
     <template #left>
-      <NuxtLink
-        ref="logo"
-        to="/"
-        class="flex items-center gap-2 rounded-md outline-primary/50 focus-visible:outline-2"
-      >
+      <NuxtLink ref="logo" to="/" class="flex items-center gap-2 rounded-md outline-primary/50 focus-visible:outline-2">
         <NuxtImg
           :src="appConfig.site.logo"
           :alt="appConfig.site.name"
@@ -138,11 +134,7 @@ const controllerLeft = computed(() => maxLeft.value == null
       </NuxtLink>
 
       <!-- left 패널 컨트롤러 (MyHeader #collapse 참조) -->
-      <UTooltip
-        v-if="showControllers && page.enabled('left')"
-        :text="leftVisible ? 'Hide left panel' : 'Show left panel'"
-        :kbds="['meta', 'B']"
-      >
+      <UTooltip v-if="showControllers && page.enabled('left')" :text="leftVisible ? $t('nuxtbase.panel.hideLeft') : $t('nuxtbase.panel.showLeft')" :kbds="['meta', 'B']">
         <!-- MyHeader 형식: 액센트(primary) solid 배경 + 굵은 chevron (inline svg 라야 stroke 조절 가능) -->
         <UButton
           ref="controller"
@@ -153,7 +145,7 @@ const controllerLeft = computed(() => maxLeft.value == null
           class="rounded-full [--ui-primary:var(--ui-color-primary-600)]"
           :class="[controllerVisibility, alignToBoundary ? 'absolute top-1/2 z-10 -translate-1/2' : 'ms-2']"
           :style="alignToBoundary ? { left: controllerLeft } : undefined"
-          :aria-label="leftVisible ? 'Hide left panel' : 'Show left panel'"
+          :aria-label="leftVisible ? $t('nuxtbase.panel.hideLeft') : $t('nuxtbase.panel.showLeft')"
           :aria-expanded="leftVisible"
           @click="toggleLeft"
         >
@@ -195,11 +187,7 @@ const controllerLeft = computed(() => maxLeft.value == null
       <UColorModeButton />
 
       <!-- right 패널 컨트롤러: left 와 대칭 (header 오른쪽 끝) -->
-      <UTooltip
-        v-if="showControllers && page.enabled('right')"
-        :text="rightVisible ? 'Hide right panel' : 'Show right panel'"
-        :kbds="['meta', 'alt', 'B']"
-      >
+      <UTooltip v-if="showControllers && page.enabled('right')" :text="rightVisible ? $t('nuxtbase.panel.hideRight') : $t('nuxtbase.panel.showRight')" :kbds="['meta', 'alt', 'B']">
         <UButton
           color="neutral"
           variant="subtle"
@@ -207,7 +195,7 @@ const controllerLeft = computed(() => maxLeft.value == null
           square
           class="ms-1 rounded-full"
           :class="controllerVisibility"
-          :aria-label="rightVisible ? 'Hide right panel' : 'Show right panel'"
+          :aria-label="rightVisible ? $t('nuxtbase.panel.hideRight') : $t('nuxtbase.panel.showRight')"
           :aria-expanded="rightVisible"
           @click="toggleRight"
         >

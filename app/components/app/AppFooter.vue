@@ -35,10 +35,7 @@ const footerActionsGhost = [
 
 <template>
   <div>
-    <UFooter
-      :class="controlsInFooter ? 'hidden lg:block' : undefined"
-      :ui="{ root: 'border-t border-default', container: 'py-4 lg:py-4' }"
-    >
+    <UFooter :class="controlsInFooter ? 'hidden lg:block' : undefined" :ui="{ root: 'border-t border-default', container: 'py-4 lg:py-4' }">
       <template #left>
         <p class="text-sm text-muted">
           © {{ year }} {{ appConfig.footer.copyright }}. All rights reserved.
@@ -58,7 +55,7 @@ const footerActionsGhost = [
     <footer
       v-if="controlsInFooter"
       class="gof-header border-t border-default bg-default px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden"
-      aria-label="모바일 패널 및 메뉴"
+      :aria-label="$t('nuxtbase.menu.mobileBar')"
     >
       <div class="grid grid-cols-[1fr_2fr_1fr] items-center justify-items-center">
         <div class="flex justify-center">
@@ -68,15 +65,11 @@ const footerActionsGhost = [
             variant="ghost"
             square
             class="rounded-full"
-            :aria-label="leftVisible ? 'Hide left panel' : 'Show left panel'"
+            :aria-label="leftVisible ? $t('nuxtbase.panel.hideLeft') : $t('nuxtbase.panel.showLeft')"
             :aria-expanded="leftVisible"
             @click="toggleLeft"
           >
-            <Icon
-              :name="leftVisible ? 'i-lucide-chevron-left' : 'i-lucide-chevron-right'"
-              mode="svg"
-              class="size-5 [&_path]:stroke-3"
-            />
+            <Icon :name="leftVisible ? 'i-lucide-chevron-left' : 'i-lucide-chevron-right'" mode="svg" class="size-5 [&_path]:stroke-3" />
           </UButton>
         </div>
 
@@ -87,7 +80,7 @@ const footerActionsGhost = [
             square
             class="rounded-full"
             :icon="mobileMenuOpen ? 'i-lucide-x' : 'i-lucide-menu'"
-            :aria-label="mobileMenuOpen ? 'Close menu' : 'Open menu'"
+            :aria-label="mobileMenuOpen ? $t('nuxtbase.menu.close') : $t('nuxtbase.menu.open')"
             :aria-expanded="mobileMenuOpen"
             :ui="{ leadingIcon: 'size-5' }"
             @click="toggleMenu"
@@ -104,15 +97,11 @@ const footerActionsGhost = [
             variant="ghost"
             square
             class="rounded-full"
-            :aria-label="rightVisible ? 'Hide right panel' : 'Show right panel'"
+            :aria-label="rightVisible ? $t('nuxtbase.panel.hideRight') : $t('nuxtbase.panel.showRight')"
             :aria-expanded="rightVisible"
             @click="toggleRight"
           >
-            <Icon
-              :name="rightVisible ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'"
-              mode="svg"
-              class="size-5 [&_path]:stroke-3"
-            />
+            <Icon :name="rightVisible ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'" mode="svg" class="size-5 [&_path]:stroke-3" />
           </UButton>
         </div>
       </div>

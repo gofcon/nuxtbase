@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
-import type { MenuData } from '../composables/useMenu'
+import type { MenuData } from '../../composables/useMenu'
 
 /**
  * sidebar 메뉴 (앱 공통)
@@ -66,21 +66,18 @@ const isEmpty = computed(() => menuItems.value.every(group => group.length === 0
       v-if="showSearch"
       v-model="query"
       icon="i-lucide-search"
-      placeholder="메뉴 검색"
+      :placeholder="$t('nuxtbase.menu.search')"
       size="sm"
       variant="soft"
       class="w-full"
     >
-      <template
-        v-if="query"
-        #trailing
-      >
+      <template v-if="query" #trailing>
         <UButton
           icon="i-lucide-x"
           color="neutral"
           variant="link"
           size="xs"
-          aria-label="검색어 지우기"
+          :aria-label="$t('nuxtbase.menu.clearSearch')"
           @click="query = ''"
         />
       </template>
@@ -99,7 +96,7 @@ const isEmpty = computed(() => menuItems.value.every(group => group.length === 0
     />
 
     <p v-if="isEmpty && activeQuery" class="px-2.5 py-1.5 text-sm text-muted">
-      검색 결과가 없습니다.
+      {{ $t('nuxtbase.menu.noResults') }}
     </p>
   </div>
 </template>

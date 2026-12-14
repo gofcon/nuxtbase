@@ -40,10 +40,10 @@ const count = ref(0)
           icon-class="text-primary"
           class="font-semibold text-highlighted"
         >
-          Teleport 로 보낸 left 패널
+          {{ $t('demo.teleportTitle') }}
         </IconText>
         <p class="mt-1 text-muted">
-          페이지의 count: {{ count }}
+          {{ $t('demo.count', { count }) }}
         </p>
       </div>
     </AppPanelTeleport>

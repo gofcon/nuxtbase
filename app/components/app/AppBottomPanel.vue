@@ -5,7 +5,7 @@
       Bottom panel
     </p>
     <p class="mt-1 text-sm text-muted">
-      로그 / 결과 영역
+      {{ $t('nuxtbase.panel.bottomPlaceholder') }}
     </p>
   </div>
 </template>
