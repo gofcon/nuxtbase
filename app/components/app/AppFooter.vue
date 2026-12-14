@@ -7,17 +7,12 @@
  */
 const appConfig = useAppConfig()
 const year = new Date().getFullYear()
-const route = useRoute()
 
 const controlsInFooter = computed(() => appConfig.header.mobileControlsInFooter)
 
 // 패널 컨트롤러 표시 기준은 AppHeader 와 같음 (패널 없는 layout, 페이지가 끈 패널은 숨김)
 const page = usePagePanels()
-const hasPanels = computed(() => {
-  const layout = route.meta.layout
-  if (layout === false) return false
-  return !appConfig.header.noControllerLayouts.includes(String(layout ?? 'default'))
-})
+const hasPanels = computed(() => page.hasLayoutPanels())
 
 const { leftVisible, rightVisible, mobileMenuOpen, toggleLeft, toggleRight, toggleMenu } = useAppPanels()
 

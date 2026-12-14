@@ -125,7 +125,8 @@ const panelHosts: Record<PanelId, Component> = {
  * - router.currentRoute 기준: 화면 이동이 확정되는 즉시 반영 (layout / header 가 같은 값을 봄)
  */
 export function usePagePanels() {
-  const { panels } = useAppConfig()
+  const appConfig = useAppConfig()
+  const { panels } = appConfig
   const route = useRouter().currentRoute
 
   /** 현재 페이지의 panels 설정 전체 */
@@ -168,7 +169,18 @@ export function usePagePanels() {
     return value ? `${value.size ?? ''}/${value.minSize ?? ''}/${value.maxSize ?? ''}` : ''
   }).join('|')
 
-  return { options, enabled, open, component, size, sizeKey }
+  /**
+   * 현재 화면이 패널 layout 인지 (header / footer 의 패널 컨트롤러 표시 기준)
+   * - meta.layout 이름 (없으면 default). layout: false 면 meta.pageLayout (페이지 안 <NuxtLayout>)
+   * - 이름이 없거나 패널 없는 layout(app.config header.noControllerLayouts)이면 false
+   */
+  const hasLayoutPanels = () => {
+    const meta = route.value.meta
+    const name = meta.layout === false ? meta.pageLayout : String(unref(meta.layout) ?? 'default')
+    return !!name && !appConfig.header.noControllerLayouts.includes(name)
+  }
+
+  return { options, enabled, open, component, size, sizeKey, hasLayoutPanels }
 }
 
 /**

@@ -26,18 +26,12 @@ function expandAll(list: NavigationMenuItem[]): NavigationMenuItem[] {
 }
 const drawerItems = computed(() => appConfig.header.mobileMenuExpanded ? expandAll(items.value) : items.value)
 
-// 컨트롤러: 현재 페이지의 layout 이 패널 없는 layout(app.config header.noControllerLayouts)이면 숨김
-// - header 는 app.vue 에 있으므로 layout 을 route meta 로 판단 (layout: false 도 패널 없음)
-const route = useRoute()
-const showControllers = computed(() => {
-  if (!props.controllers) return false
-  const layout = route.meta.layout
-  if (layout === false) return false
-  return !appConfig.header.noControllerLayouts.includes(String(layout ?? 'default'))
-})
-
-// 페이지가 패널을 끈 경우(definePageMeta({ panels: { left: false } }))도 컨트롤러 숨김
+// 컨트롤러: 현재 화면이 패널 layout 일 때만 표시 (usePagePanels().hasLayoutPanels)
+// - header 는 app.vue 에 있으므로 layout 을 route meta 로 판단
+//   (layout: false + 페이지 안 <NuxtLayout> 이면 meta.pageLayout)
+// - 페이지가 패널을 끈 경우(definePageMeta({ panels: { left: false } }))도 숨김 (page.enabled)
 const page = usePagePanels()
+const showControllers = computed(() => props.controllers && page.hasLayoutPanels())
 
 const { isDesktop, leftBoundary, leftVisible, rightVisible, mobileMenuOpen, toggleLeft, toggleRight } = useAppPanels()
 

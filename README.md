@@ -149,6 +149,26 @@ definePageMeta({
 - `false`: 패널, header 컨트롤러, 단축키가 모두 빠집니다.
 - `teleport: true`: 패널을 빈 대상으로 두고, 페이지가 `<AppPanelTeleport to="left">...</AppPanelTeleport>` 로 내용을 보냅니다. 페이지의 상태를 그대로 쓸 수 있습니다 (브라우저에서만 그려짐). 직접 다루려면 `usePanelTargets()` 의 `leftTarget` / `rightTarget` / `bottomTarget` 을 씁니다.
 
+페이지 안에서 layout 을 직접 그리면 패널 내용을 slot 으로 넣을 수 있습니다. 내용이 페이지 템플릿이라 페이지 상태를 그대로 쓰고, 서버 렌더에도 포함됩니다 (대신 화면 이동 시 layout 이 다시 만들어짐).
+
+```vue
+<script setup lang="ts">
+// pageLayout: header / footer 가 패널 컨트롤러를 표시하도록 실제 layout 이름을 알려줌
+definePageMeta({ layout: false, pageLayout: 'workspace', panels: { right: { size: 420 } } })
+const count = ref(0)
+</script>
+
+<template>
+  <NuxtLayout name="workspace">
+    <template #left>
+      <p>{{ count }}</p>
+    </template>
+    <UButton :label="`count: ${count}`" @click="count++" />
+    <template #bottom>…</template>
+  </NuxtLayout>
+</template>
+```
+
 ### 모바일
 
 `app.config` 의 `header.mobileControlsInFooter` (기본 `true`) 면 모바일(lg 미만)에서 메뉴 버튼과 left / right 패널 컨트롤러가 화면 아래 footer 바로 옮겨집니다. footer 바는 1/4 | 1/2 | 1/4 로 나뉩니다. left / right 버튼은 패널이 없어 버튼이 빠져도 자리를 지켜 항상 같은 위치(1/8, 7/8)에 있고, 가운데 1/2 에 메뉴와 페이지 액션을 같은 간격으로 놓습니다 (메뉴만 있으면 화면 가운데, 메뉴 + 액션 1개면 4개가 같은 간격). 모바일에서 화면을 덮는 것(패널, 메뉴)은 하나만 열립니다. 메뉴 drawer 는 하위 메뉴를 모두 펼친 상태로 열립니다(`header.mobileMenuExpanded`, 기본 `true`). 특정 항목만 접어 두려면 메뉴 데이터에 `"defaultOpen": false` 를 줍니다.
