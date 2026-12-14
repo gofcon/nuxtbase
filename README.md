@@ -74,10 +74,12 @@ sidebar 메뉴는 배열의 배열이면 그룹 사이에 구분선, `{ "type": 
 
 ### 다국어 (`@nuxtjs/i18n`)
 
-- 언어: 한국어(`ko`, 기본) / 영어(`en`). URL 은 언어와 상관없이 같습니다 (`no_prefix`).
-- 언어 결정: cookie(`i18n_locale`) → 없으면 브라우저 언어 → 없으면 `ko`. 로그인 후 사용자 메뉴의 "언어" 에서 바꾸면 cookie 에 저장됩니다.
+- 언어: 영어(`en`, 기본) / 한국어(`ko`). URL 은 언어와 상관없이 같습니다 (`no_prefix`).
+- 언어 결정: cookie(`i18n_locale`) → 없으면 브라우저 언어 → 없으면 `en` (`defaultLocale`). 로그인 후 사용자 메뉴의 "언어" 에서 바꾸면 cookie 에 저장됩니다.
 - layer 문구의 키는 `nuxtbase.*` 입니다 (`i18n/locales/ko.json`, `en.json`). Nuxt UI 컴포넌트 자체 문구(닫기 등)와 html `lang` 도 현재 언어를 따릅니다.
 - 앱의 번역: 앱의 `i18n/locales/<code>.json` 에 두고 `nuxt.config.ts` 에 파일만 적으면 layer 번역과 합쳐집니다. 같은 키를 적으면 앱의 문구가 우선합니다 (layer 문구 바꾸기).
+- 번역이 없을 때: 현재 언어에 없는 키는 기본 언어(`defaultLocale`)의 값으로 나옵니다 (`i18n/i18n.config.ts` 의 `fallbackLocale`, 앱이 `defaultLocale` 을 바꾸면 따라감). 어느 언어에도 없으면 키 이름이 그대로 나옵니다.
+- 값을 빈 문자열(`""`)로 두면 "번역 있음" 으로 처리되어 빈 글자가 나옵니다. layer 문구를 그대로 쓸 키는 앱 파일에 적지 않습니다.
 
 ```ts
 // 앱의 nuxt.config.ts

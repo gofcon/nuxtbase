@@ -21,14 +21,14 @@ export function useMenu(name: MenuName): Readonly<Ref<MenuData>> {
   if (!data && import.meta.dev) {
     console.warn(`[useMenu] '${name}' 메뉴 파일이 없습니다 (app/data/menus/${name}.json).`)
   }
-  const { t, te, locale } = useI18n()
+  const { t, te, locale, fallbackLocale } = useI18n()
   // label / description 이 번역 키면 번역, 아니면 그대로 (키가 아닌 일반 문자열 메뉴도 동작)
-  // - 현재 언어에 없으면 기본 언어(ko)의 번역
+  // - 현재 언어에 없으면 t() 가 대체 언어(기본 언어, i18n/i18n.config.ts)의 번역을 돌려줌
   const translate = (value: unknown) => {
     if (typeof value !== 'string') return value
-    if (te(value)) return t(value)
-    if (te(value, 'ko')) return t(value, {}, { locale: 'ko' })
-    return value
+    const fallback = fallbackLocale.value
+    const isKey = te(value) || (typeof fallback === 'string' && te(value, fallback))
+    return isKey ? t(value) : value
   }
   const translateItems = (items: MenuData): MenuData => (items as unknown[]).map((item) => {
     if (Array.isArray(item)) return translateItems(item as MenuData)

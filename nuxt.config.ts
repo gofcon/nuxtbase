@@ -35,12 +35,14 @@ export default defineNuxtConfig({
     }
   },
 
+  compatibilityDate: '2026-06-30',
+
   // 다국어: 번역 파일은 i18n/locales/<code>.json (layer 키는 nuxtbase.*)
   // - 앱은 자기 i18n/locales/<code>.json 을 두고 같은 locales 를 적으면 layer 번역과 합쳐짐 (같은 키는 앱이 우선)
-  // - URL 은 언어와 상관없이 같음 (no_prefix). 언어는 cookie → 없으면 브라우저 언어 → 없으면 ko
+  // - URL 은 언어와 상관없이 같음 (no_prefix). 언어는 cookie → 없으면 브라우저 언어 → 없으면 en
   i18n: {
     strategy: 'no_prefix',
-    defaultLocale: 'ko',
+    defaultLocale: 'en',
     locales: [
       { code: 'ko', language: 'ko-KR', name: '한국어', file: 'ko.json' },
       { code: 'en', language: 'en-US', name: 'English', file: 'en.json' }
@@ -48,9 +50,7 @@ export default defineNuxtConfig({
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: 'i18n_locale',
-      fallbackLocale: 'ko'
+      fallbackLocale: 'en'
     }
-  },
-
-  compatibilityDate: '2026-06-30'
+  }
 })

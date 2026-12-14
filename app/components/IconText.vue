@@ -50,22 +50,11 @@ const ui = computed(() => iconText({ truncate: props.truncate }))
 </script>
 
 <template>
-  <component
-    :is="as"
-    :class="ui.base({ class: props.class })"
-  >
-    <UIcon
-      v-if="icon && iconPosition === 'left'"
-      :name="icon"
-      :class="ui.icon({ class: iconClass })"
-    />
+  <component :is="as" :class="ui.base({ class: props.class })">
+    <UIcon v-if="icon && iconPosition === 'left'" :name="icon" :class="ui.icon({ class: iconClass })" />
     <span :class="ui.label({ class: labelClass })">
       <slot>{{ label }}</slot>
     </span>
-    <UIcon
-      v-if="icon && iconPosition === 'right'"
-      :name="icon"
-      :class="ui.icon({ class: iconClass })"
-    />
+    <UIcon v-if="icon && iconPosition === 'right'" :name="icon" :class="ui.icon({ class: iconClass })" />
   </component>
 </template>
