@@ -7,11 +7,123 @@
     "home": "Home",
     "docs": "Docs",
     "guide": "Guide",
-    "help": "Help"
+    "help": "Help",
+    "components": "Components",
+    "componentsDemo": "Shared component examples (GSection, GBadge, GTime, GLoading, GConfirm …)"
   },
   "demo": {
     "save": "Save",
     "teleportTitle": "Left panel content sent with Teleport",
-    "count": "Page count: {count}"
+    "count": "Page count: {count}",
+    "section": {
+      "appearance": "Appearance",
+      "saved": "Saved",
+      "members": "Members",
+      "membersDescription": "Manage the people in this project and their roles.",
+      "export": "Export",
+      "invite": "Invite",
+      "documents": "Documents",
+      "add": "Add",
+      "search": "Search",
+      "danger": "Danger zone",
+      "delete": "Delete project",
+      "longTitle": "When a title is too long to fit on one line, the end is shown with an ellipsis",
+      "more": "More"
+    },
+    "confirm": {
+      "title": "Confirm dialog",
+      "basic": "Basic confirm",
+      "basicTitle": "Apply the changes?",
+      "basicMessage": "Everyone will see them right away.",
+      "delete": "Delete (danger)",
+      "deleteTitle": "Delete '{name}'?",
+      "deleteMessage": "This cannot be undone.\nLinked photos are deleted too.",
+      "deleteLabel": "Delete",
+      "async": "Close after work",
+      "asyncTitle": "Sync now?",
+      "asyncMessage": "After you confirm, it works for 1.5 seconds and then closes.",
+      "result": "Result: {value}",
+      "done": "Done",
+      "deleted": "Deleted"
+    },
+    "notify": {
+      "title": "Notifications (useNotify)",
+      "success": "Success",
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error",
+      "fromError": "Error object",
+      "apiError": "$api failure",
+      "successMsg": "Saved",
+      "infoMsg": "A new version is available",
+      "warningMsg": "Storage is almost full",
+      "errorMsg": "Could not save",
+      "errorDesc": "Please try again later."
+    },
+    "settings": {
+      "title": "Appearance",
+      "description": "Applies to this device only.",
+      "darkMode": "Dark mode",
+      "darkModeHelp": "Use a dark background.",
+      "language": "Language",
+      "languageHelp": "Language of menus and messages.",
+      "density": "List density",
+      "compact": "Compact",
+      "comfortable": "Comfortable",
+      "nickname": "Display name",
+      "nicknameHelp": "The name others see. Wide inputs go below with stacked.",
+      "save": "Save",
+      "notifyTitle": "Notifications",
+      "notifyDesc": "Example of h3 sub-sections inside a plain section.",
+      "email": "Email notifications",
+      "emailHelp": "Send an email when something important changes.",
+      "push": "Push notifications",
+      "weekly": "Weekly summary",
+      "weeklyHelp": "Send last week's summary every Monday morning.",
+      "tooltipSection": "Saved only in this browser; other devices are not affected.",
+      "tooltipDark": "To follow the system setting, use the theme button in the header."
+    },
+    "badge": {
+      "title": "Badges (GBadge)",
+      "description": "Label, color and icon come from the value. Values not in the map (guest, paused) show as gray with the raw value.",
+      "role": {
+        "owner": "Owner",
+        "ownerTitle": "Has every permission",
+        "admin": "Admin",
+        "member": "Member"
+      },
+      "status": {
+        "running": "Running",
+        "done": "Done",
+        "failed": "Failed"
+      }
+    },
+    "format": {
+      "title": "Dates and numbers (GTime, useFormat)",
+      "description": "Formats follow the screen language. Hover a date to see the exact time.",
+      "dateTime": "Date and time",
+      "date": "Date",
+      "time": "Time",
+      "long": "Long format",
+      "relative": "Relative",
+      "empty": "No value",
+      "number": "Number",
+      "bytes": "File size"
+    },
+    "loading": {
+      "title": "Loading (GLoading)",
+      "description": "Three variants: block (centered), inline (next to text), overlay (covers content).",
+      "block": "Block",
+      "inline": "Inline",
+      "inlineLabel": "Syncing…",
+      "overlay": "Overlay",
+      "overlayStart": "Save for 2s",
+      "overlayContent": "While saving, this content is covered.",
+      "delay": "delay 300ms",
+      "fast": "Fast request (0.2s)",
+      "slow": "Slow request (2s)",
+      "delayHelp": "Never shows if it finishes within 0.3s.",
+      "sizes": "Sizes (sm · md · lg, no label)"
+    }
   }
 }

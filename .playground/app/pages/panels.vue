@@ -18,7 +18,7 @@ const count = ref(0)
 
 <template>
   <div class="p-4">
-    <IconText
+    <GIconText
       as="h2"
       icon="i-lucide-columns-3"
       class="flex text-lg font-bold"
@@ -34,14 +34,14 @@ const count = ref(0)
 
     <AppPanelTeleport to="left">
       <div class="p-4 text-sm">
-        <IconText
+        <GIconText
           as="h3"
           icon="i-lucide-panel-left"
           icon-class="text-primary"
           class="font-semibold text-highlighted"
         >
           {{ $t('demo.teleportTitle') }}
-        </IconText>
+        </GIconText>
         <p class="mt-1 text-muted">
           {{ $t('demo.count', { count }) }}
         </p>

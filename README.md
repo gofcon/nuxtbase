@@ -175,21 +175,105 @@ const count = ref(0)
 
 `app.config` 의 `header.mobileControlsInFooter` (기본 `true`) 면 모바일(lg 미만)에서 메뉴 버튼과 left / right 패널 컨트롤러가 화면 아래 footer 바로 옮겨집니다. footer 바는 1/4 | 1/2 | 1/4 로 나뉩니다. left / right 버튼은 패널이 없어 버튼이 빠져도 자리를 지켜 항상 같은 위치(1/8, 7/8)에 있고, 가운데 1/2 에 메뉴와 페이지 액션을 같은 간격으로 놓습니다 (메뉴만 있으면 화면 가운데, 메뉴 + 액션 1개면 4개가 같은 간격). 모바일에서 화면을 덮는 것(패널, 메뉴)은 하나만 열립니다. 메뉴 drawer 는 하위 메뉴를 모두 펼친 상태로 열립니다(`header.mobileMenuExpanded`, 기본 `true`). 특정 항목만 접어 두려면 메뉴 데이터에 `"defaultOpen": false` 를 줍니다.
 
-### 공통 컴포넌트
+### 공통 컴포넌트 (`G*`)
 
-- `IconText`: 제목이나 라벨처럼 글자만 있는 곳에 아이콘 + 글자.
-  `<IconText as="h3" icon="i-lucide-align-left" icon-class="text-primary">목차</IconText>`
+회사 공통 UI 는 `app/components/g/` 에 있고 이름이 `G` 로 시작합니다 (Nuxt UI 는 `U*`, 화면 골격은 `App*`). playground 의 `/components` 에서 예시를 볼 수 있습니다.
+
+- `GIconText`: 제목이나 라벨처럼 글자만 있는 곳에 아이콘 + 글자.
+  `<GIconText as="h3" icon="i-lucide-align-left" icon-class="text-primary">목차</GIconText>`
   - 아이콘 크기는 글자 크기를 따라갑니다(1.15em). `icon-class="size-5"` 처럼 넘기면 그 값이 이깁니다.
   - 화면이 좁을 때 아이콘만 보이려면 `label-class="sr-only sm:not-sr-only"`. 글자는 화면에서만 숨고 스크린리더(sr)는 계속 읽습니다 (`hidden` 은 스크린리더에서도 사라지므로 쓰지 않음).
   - `icon-position="right"`, `:truncate="false"`, `as` 에 태그나 컴포넌트(`NuxtLink` 등)를 넘길 수 있습니다.
   - 아이콘만 쓸 때는 `UIcon`, 클릭하는 요소는 `UButton`, 상태 표시는 `UBadge` 를 씁니다.
+- `GSectionHeader`: 섹션 제목 줄. 아이콘 + 제목 (+ 설명) | 오른쪽 버튼.
+  `<GSectionHeader :title="$t('settings.title')" icon="i-lucide-palette" :actions="[{ label: $t('save'), icon: 'i-lucide-check', loading: saving, onClick: save }]" />`
+  - `actions`: Nuxt UI 버튼 props 배열 (기본 `size: 'sm'`). 아이콘만 있는 버튼은 `'aria-label'` 도 줍니다.
+  - `#actions` 슬롯: 버튼이 아닌 요소(검색창 등). 버튼보다 왼쪽에 놓입니다.
+  - `description`, `as`(기본 `h2`), `icon-class`(기본 `text-primary`), `ui`(부분별 class) 를 받습니다.
+- `GConfirm` + `useConfirm()`: 확인 / 취소 창. `await` 로 선택(true / false)을 받습니다 (Nuxt UI `UModal` + `useOverlay`).
+  ```ts
+  const confirm = useConfirm()
+  const ok = await confirm({ title: t('doc.deleteTitle'), description: t('doc.deleteMessage'), confirmLabel: t('common.delete'), destructive: true })
+  if (!ok) return
+  ```
+  - 취소·Esc·바깥 클릭은 `false`. 버튼 기본 글자는 `nuxtbase.confirm.ok` / `cancel`.
+  - `destructive`: 빨간 경고 아이콘과 확인 버튼. `icon` 으로 아이콘을 바꾸거나 `null` 로 없앱니다.
+  - `onConfirm`: 확인 뒤 실행할 작업. 끝날 때까지 확인 버튼이 loading 이고 창이 유지되며, 오류가 나면 창이 열린 채로 남습니다 (오류 안내는 `onConfirm` 안에서).
+- `GSection` + `GSettingRow`: 설정 화면 틀. 섹션(제목 줄 + 본문 + `#footer`) 안에 "이름 (+ 설명) | 컨트롤" 줄을 둡니다.
+  ```vue
+  <GSection :title="$t('settings.appearance')" icon="i-lucide-palette" divided>
+    <GSettingRow :label="$t('settings.darkMode')" :description="$t('settings.darkModeHelp')" for="dark-mode">
+      <USwitch id="dark-mode" v-model="dark" />
+    </GSettingRow>
+    <template #footer>
+      <UButton :label="$t('common.save')" />
+    </template>
+  </GSection>
+  ```
+  - `GSection`: `variant` 은 `card`(테두리 상자, 기본) / `plain`(테두리 없음). `divided` 면 본문 줄 사이에 구분선 (`plain` 이면 제목 아래에도). 제목 관련 props·슬롯은 `GSectionHeader` 와 같고, `as="h3"` 이면 제목이 한 단계 작아집니다.
+  - `GSettingRow`: `label`, `description`, `icon`, `for`(컨트롤의 id → 이름을 눌러도 컨트롤로 이동, 스크린리더가 라벨로 읽음). 컨트롤은 이름 오른쪽에 두고, 이름 칸(최소 12rem)과 한 줄에 들어가지 않으면 아래로 내려갑니다 (스위치는 모바일에서도 오른쪽, 넓은 선택 상자는 아래). `stacked` 면 항상 아래(넓은 입력 등).
+- `GBadge` + `defineBadgeMap`: 값에 따라 글자·색·아이콘이 정해지는 배지 (`UBadge` + 대응표).
+  ```ts
+  // app/utils/badges.ts (한 곳에 정의)
+  export const roleBadges = defineBadgeMap({
+    owner: { label: 'role.owner', color: 'warning', icon: 'i-lucide-crown', title: 'role.ownerHelp' },
+    admin: { label: 'role.admin', color: 'info' },
+    member: { label: 'role.member' }
+  })
+  ```
+  ```vue
+  <GBadge :value="member.role" :map="roleBadges" />
+  ```
+  - 항목: `label`, `title`(마우스를 올리면 나오는 설명) 은 번역 키 가능. `color`, `variant`, `icon`.
+  - 기본 `size="sm"`, `variant="subtle"`, 색 `neutral`. `color` / `variant` props 를 주면 표보다 우선합니다.
+  - 표에 없는 값은 회색으로 값 그대로, 값이 비어 있으면(`null`, `''`) 그리지 않습니다.
+- `GTime` + `useFormat()`: 화면 언어(i18n)를 따르는 날짜·숫자 형식. `toLocaleString()` 은 브라우저 언어를 따라 화면 언어와 어긋날 수 있으니 이것을 씁니다.
+  ```vue
+  <GTime :value="row.createdAt" />                <!-- 2026. 12. 14. 오후 3:20 -->
+  <GTime :value="row.createdAt" format="date" />  <!-- date | time | dateTime(기본) -->
+  <GTime :value="row.createdAt" relative />       <!-- 3분 전 (1분마다 갱신) -->
+  ```
+  ```ts
+  const f = useFormat()
+  f.date(v) / f.dateTime(v) / f.time(v) / f.relative(v)  // 두번째 인자로 Intl 옵션
+  f.number(1234.5)   // 1,234.5
+  f.bytes(1536000)   // 1.5 MB
+  ```
+  - `GTime` 은 `<time datetime>` 으로 그리고, 마우스를 올리면 정확한 시각을 보여줍니다. 값이 없으면 `placeholder`(기본 `-`).
+  - 시간대: SSR 은 서버 기준으로 그린 뒤 브라우저에서 사용자 기준으로 다시 맞춥니다. `useFormat` 을 직접 쓸 때는 실행 환경 기준입니다.
+- `GLoading`: 로딩 표시 (도는 아이콘 + 문구, 기본 "불러오는 중…").
+  ```vue
+  <GLoading v-if="pending" />                          <!-- block: 영역 가운데 -->
+  <GLoading variant="inline" size="sm" :label="…" />   <!-- 글자 옆 -->
+  <div class="relative">…<GLoading v-if="saving" variant="overlay" /></div>  <!-- 내용 위를 덮음 -->
+  ```
+  - `delay`(ms): 그 시간 안에 끝나면 보이지 않습니다 (빠른 요청의 깜빡임 방지). `label=""` 이면 아이콘만.
+  - 아이콘은 Nuxt UI 로딩 아이콘(`appConfig.ui.icons.loading`)을 따릅니다. 빈 상태는 Nuxt UI `UEmpty` 를 씁니다.
+- 툴팁 (`GHint`): `GSectionHeader` / `GSection` / `GSettingRow` 에 `tooltip="…"` 을 주면 제목·이름 옆에 ⓘ 아이콘이 붙고, 마우스를 올리거나 Tab 으로 가면 설명이 보입니다. `actions` 버튼에도 `tooltip` 을 줄 수 있습니다 (아이콘만 있는 버튼은 `aria-label` 대신 써도 됨).
+  ```vue
+  <GSettingRow :label="$t('sync')" :tooltip="$t('syncHelp')">…</GSettingRow>
+  <GSection :title="…" :actions="[{ icon: 'i-lucide-plus', tooltip: $t('add'), onClick: add }]">
+  <GHint :text="$t('help')" />  <!-- 다른 곳에 직접 -->
+  ```
+  - 터치 화면은 마우스를 올릴 수 없어 툴팁이 잘 열리지 않습니다. 꼭 알아야 하는 내용은 `description` 에 씁니다.
+- `useNotify()`: 알림 toast. 종류별 색과 아이콘을 한 곳에서 정합니다 (아이콘은 Nuxt UI 의 `app.config` `ui.icons.success / error / warning / info`).
+  ```ts
+  const notify = useNotify()
+  notify.success(t('doc.saved'))
+  notify.error(t('doc.saveFailed'), t('doc.tryAgain'))
+  notify.fromError(err)                       // "작업에 실패했습니다" + 오류에서 꺼낸 문구
+  notify.fromError(err, t('doc.saveFailed'))  // 제목 지정
+  ```
+  - `info`, `warning` 도 같은 모양입니다. 세 번째 인자로 toast 옵션(`duration`, `actions` 등)을 더합니다.
+  - `toErrorMessage(err, fallback)`: 오류 객체에서 문구를 꺼내는 함수 (서버의 `statusMessage` → `message` → 오류의 `message`).
+  - `$api` 의 오류 알림도 `useNotify` 를 씁니다. `$api` 를 쓰면 실패 알림이 이미 뜨므로 `catch` 에서 다시 알리지 않습니다 (알림을 직접 하려면 `{ silent: true }`).
 
 ### 컴포넌트 / layout / composable
 
 layer 의 컴포넌트 위치:
 
 - `app/components/app/App*.vue`: 화면 골격(header, footer, 패널, 사용자 메뉴, 액션 등). 이름은 파일 이름 그대로 `AppHeader`, `AppLeftPanel` …
-- `app/components/*.vue`: 화면 어디서나 쓰는 범용 부품 (`IconText`)
+- `app/components/g/G*.vue`: 화면 어디서나 쓰는 회사 공통 UI (`GIconText`, `GSectionHeader`, `GSection`, `GSettingRow`, `GBadge`, `GTime`, `GLoading`, `GConfirm`)
 
 앱에서 **같은 이름**의 컴포넌트를 만들면 덮어씁니다. 덮어쓰기는 경로가 아니라 이름으로 정해지므로 `app/components/AppLeftPanel.vue` 든 `app/components/app/AppLeftPanel.vue` 든 됩니다.
 

@@ -7,11 +7,123 @@
     "home": "홈",
     "docs": "문서",
     "guide": "가이드",
-    "help": "도움말"
+    "help": "도움말",
+    "components": "컴포넌트",
+    "componentsDemo": "범용 컴포넌트 예시 (GSection, GBadge, GTime, GLoading, GConfirm …)"
   },
   "demo": {
     "save": "저장",
     "teleportTitle": "Teleport 로 보낸 left 패널",
-    "count": "페이지의 count: {count}"
+    "count": "페이지의 count: {count}",
+    "section": {
+      "appearance": "화면 설정",
+      "saved": "저장했습니다",
+      "members": "멤버",
+      "membersDescription": "이 프로젝트에 참여한 사람과 권한을 관리합니다.",
+      "export": "내보내기",
+      "invite": "초대",
+      "documents": "문서",
+      "add": "추가",
+      "search": "검색",
+      "danger": "위험 구역",
+      "delete": "프로젝트 삭제",
+      "longTitle": "제목이 아주 길어서 한 줄에 다 들어가지 않을 때는 끝부분이 말줄임표로 표시됩니다",
+      "more": "더 보기"
+    },
+    "confirm": {
+      "title": "확인 창",
+      "basic": "기본 확인",
+      "basicTitle": "변경 내용을 적용할까요?",
+      "basicMessage": "적용하면 모든 사용자에게 바로 보입니다.",
+      "delete": "삭제 (위험)",
+      "deleteTitle": "'{name}' 을(를) 삭제할까요?",
+      "deleteMessage": "삭제하면 되돌릴 수 없습니다.\n연결된 사진도 함께 삭제됩니다.",
+      "deleteLabel": "삭제",
+      "async": "작업 후 닫기",
+      "asyncTitle": "동기화할까요?",
+      "asyncMessage": "확인을 누르면 1.5초 동안 작업한 뒤 닫힙니다.",
+      "result": "결과: {value}",
+      "done": "완료했습니다",
+      "deleted": "삭제했습니다"
+    },
+    "notify": {
+      "title": "알림 (useNotify)",
+      "success": "성공",
+      "info": "정보",
+      "warning": "경고",
+      "error": "오류",
+      "fromError": "오류 객체",
+      "apiError": "$api 실패",
+      "successMsg": "저장했습니다",
+      "infoMsg": "새 버전이 있습니다",
+      "warningMsg": "저장 공간이 부족합니다",
+      "errorMsg": "저장하지 못했습니다",
+      "errorDesc": "잠시 후 다시 시도해 주세요."
+    },
+    "settings": {
+      "title": "화면 설정",
+      "description": "이 기기에서만 적용됩니다.",
+      "darkMode": "다크 모드",
+      "darkModeHelp": "어두운 배경으로 표시합니다.",
+      "language": "언어",
+      "languageHelp": "메뉴와 안내 문구의 언어입니다.",
+      "density": "목록 간격",
+      "compact": "좁게",
+      "comfortable": "보통",
+      "nickname": "표시 이름",
+      "nicknameHelp": "다른 사람에게 보이는 이름입니다. 넓은 입력은 stacked 로 아래에 둡니다.",
+      "save": "저장",
+      "notifyTitle": "알림",
+      "notifyDesc": "plain 섹션 안에 h3 소제목 묶음을 둔 예입니다.",
+      "email": "이메일 알림",
+      "emailHelp": "중요한 변경이 있을 때 메일을 보냅니다.",
+      "push": "푸시 알림",
+      "weekly": "주간 요약",
+      "weeklyHelp": "매주 월요일 아침에 지난주 요약을 보냅니다.",
+      "tooltipSection": "이 기기의 브라우저에만 저장되고, 다른 기기에는 적용되지 않습니다.",
+      "tooltipDark": "시스템 설정을 따르려면 헤더의 테마 버튼을 쓰세요."
+    },
+    "badge": {
+      "title": "배지 (GBadge)",
+      "description": "값에 따라 글자·색·아이콘이 정해집니다. 표에 없는 값(guest, paused)은 회색으로 값 그대로 보입니다.",
+      "role": {
+        "owner": "소유자",
+        "ownerTitle": "모든 권한이 있습니다",
+        "admin": "관리자",
+        "member": "멤버"
+      },
+      "status": {
+        "running": "진행 중",
+        "done": "완료",
+        "failed": "실패"
+      }
+    },
+    "format": {
+      "title": "날짜·숫자 표시 (GTime, useFormat)",
+      "description": "화면 언어를 바꾸면 형식도 바뀝니다. 날짜에 마우스를 올리면 정확한 시각이 나옵니다.",
+      "dateTime": "날짜·시각",
+      "date": "날짜",
+      "time": "시각",
+      "long": "긴 형식",
+      "relative": "상대 시간",
+      "empty": "값 없음",
+      "number": "숫자",
+      "bytes": "파일 크기"
+    },
+    "loading": {
+      "title": "로딩 표시 (GLoading)",
+      "description": "block(영역 가운데), inline(글자 옆), overlay(내용 위를 덮음) 세 가지입니다.",
+      "block": "영역 가운데",
+      "inline": "글자 옆",
+      "inlineLabel": "동기화 중…",
+      "overlay": "덮개",
+      "overlayStart": "2초 저장",
+      "overlayContent": "저장하는 동안 이 내용 위를 덮습니다.",
+      "delay": "delay 300ms",
+      "fast": "빠른 요청 (0.2초)",
+      "slow": "느린 요청 (2초)",
+      "delayHelp": "0.3초 안에 끝나면 아예 보이지 않습니다.",
+      "sizes": "크기 (sm · md · lg, 문구 없이)"
+    }
   }
 }

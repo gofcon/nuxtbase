@@ -16,6 +16,12 @@
         "description": "menu.panelsDemo"
       },
       {
+        "label": "menu.components",
+        "description": "menu.componentsDemo",
+        "icon": "i-lucide-blocks",
+        "to": "/components"
+      },
+      {
         "label": "Basel",
         "description": "Basel Accord",
         "icon": "i-lucide-cloud-download"

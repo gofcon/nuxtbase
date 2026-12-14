@@ -44,6 +44,17 @@
     },
     "api": {
       "requestFailed": "Request failed ({status})"
+    },
+    "confirm": {
+      "ok": "OK",
+      "cancel": "Cancel"
+    },
+    "notify": {
+      "failed": "Something went wrong",
+      "unknownError": "Unknown error"
+    },
+    "loading": {
+      "label": "Loading…"
     }
   }
 }

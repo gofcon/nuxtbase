@@ -4,7 +4,7 @@ import { tv } from '#ui/utils/tv'
 
 /**
  * 아이콘 + 글자 (제목, 라벨 등 글자만 있는 곳)
- *   <IconText as="h3" icon="i-lucide-align-left" icon-class="text-primary">목차</IconText>
+ *   <GIconText as="h3" icon="i-lucide-align-left" icon-class="text-primary">목차</GIconText>
  * - 아이콘 크기는 글자 크기를 따라감 (1.15em) → text-xs 든 text-lg 든 따로 지정 안 해도 맞음
  * - class / iconClass 는 기본 클래스와 겹치면 넘긴 값이 이김 (Nuxt UI 와 같은 tailwind-merge)
  * - 화면이 좁을 때 아이콘만: label-class="sr-only sm:not-sr-only" (글자는 화면에서만 숨고 스크린리더는 읽음)
