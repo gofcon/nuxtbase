@@ -39,10 +39,7 @@ const detail = import.meta.dev ? props.error.message : undefined
           <p class="text-muted">
             {{ description }}
           </p>
-          <pre
-            v-if="detail"
-            class="max-w-full overflow-x-auto rounded-md bg-elevated px-3 py-2 text-left text-xs text-muted"
-          >{{ detail }}</pre>
+          <pre v-if="detail" class="max-w-full overflow-x-auto rounded-md bg-elevated px-3 py-2 text-left text-xs text-muted">{{ detail }}</pre>
           <div class="mt-2 flex gap-2">
             <UButton
               icon="i-lucide-house"

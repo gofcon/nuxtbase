@@ -161,15 +161,9 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
 </script>
 
 <template>
-  <div
-    data-app-fixed
-    class="flex min-h-0 flex-1 flex-col"
-  >
+  <div data-app-fixed class="flex min-h-0 flex-1 flex-col">
     <!-- header / footer 는 app.vue. data-app-fixed: app.vue 가 화면 높이에 고정 -->
-    <div
-      class="flex min-h-0 flex-1"
-      :style="initialSizes"
-    >
+    <div class="flex min-h-0 flex-1" :style="initialSizes">
       <!-- desktop: left | (main | right) / bottom -->
       <USplitter
         v-if="isDesktop"
@@ -282,10 +276,7 @@ const handleY = 'h-px bg-(--ui-border) transition-colors data-[state=drag]:bg-pr
       </USplitter>
 
       <!-- mobile: main 만 표시, left/right/bottom 은 slideover -->
-      <div
-        v-else
-        class="flex-1 overflow-y-auto"
-      >
+      <div v-else class="flex-1 overflow-y-auto">
         <slot />
       </div>
     </div>

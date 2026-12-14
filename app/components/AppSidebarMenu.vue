@@ -98,10 +98,7 @@ const isEmpty = computed(() => menuItems.value.every(group => group.length === 0
       :ui="{ separator: 'my-1.5', link: collapsed ? 'justify-center' : undefined }"
     />
 
-    <p
-      v-if="isEmpty && activeQuery"
-      class="px-2.5 py-1.5 text-sm text-muted"
-    >
+    <p v-if="isEmpty && activeQuery" class="px-2.5 py-1.5 text-sm text-muted">
       검색 결과가 없습니다.
     </p>
   </div>

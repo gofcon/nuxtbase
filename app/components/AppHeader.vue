@@ -157,11 +157,7 @@ const controllerLeft = computed(() => maxLeft.value == null
           :aria-expanded="leftVisible"
           @click="toggleLeft"
         >
-          <Icon
-            :name="leftVisible ? 'i-lucide-chevron-left' : 'i-lucide-chevron-right'"
-            mode="svg"
-            class="size-4 [&_path]:stroke-3 text-default"
-          />
+          <Icon :name="leftVisible ? 'i-lucide-chevron-left' : 'i-lucide-chevron-right'" mode="svg" class="size-4 [&_path]:stroke-3 text-default" />
         </UButton>
       </UTooltip>
 
@@ -187,19 +183,16 @@ const controllerLeft = computed(() => maxLeft.value == null
     <template #right>
       <!-- 특정 페이지에서만 넣는 항목: 페이지에서 <AppActions> 로 보냄 (또는 직접 Teleport, ClientOnly 필요)
            <AppActions><UButton label="저장" /></AppActions> (모바일은 footer 바로) -->
-      <div
-        id="header-actions"
-        class="flex items-center gap-1.5 empty:hidden"
-      />
+      <div id="header-actions" class="flex items-center gap-1.5 empty:hidden" />
 
       <!-- 앱 공통 항목: 앱에서 AppHeaderRight.vue 로 덮어씀 -->
       <AppHeaderRight />
 
       <slot name="right" />
 
-      <UColorModeButton />
-
       <AppUserMenu />
+
+      <UColorModeButton />
 
       <!-- right 패널 컨트롤러: left 와 대칭 (header 오른쪽 끝) -->
       <UTooltip
@@ -218,11 +211,7 @@ const controllerLeft = computed(() => maxLeft.value == null
           :aria-expanded="rightVisible"
           @click="toggleRight"
         >
-          <Icon
-            :name="rightVisible ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'"
-            mode="svg"
-            class="size-4 [&_path]:stroke-3"
-          />
+          <Icon :name="rightVisible ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'" mode="svg" class="size-4 [&_path]:stroke-3" />
         </UButton>
       </UTooltip>
     </template>

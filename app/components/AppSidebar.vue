@@ -18,10 +18,7 @@ defineSlots<{
 
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div
-      v-if="$slots.header"
-      class="shrink-0 border-b border-default p-2"
-    >
+    <div v-if="$slots.header" class="shrink-0 border-b border-default p-2">
       <slot
         name="header"
         :collapsed="collapsed"
@@ -33,10 +30,7 @@ defineSlots<{
       <slot :collapsed="collapsed" />
     </div>
 
-    <div
-      v-if="$slots.footer"
-      class="shrink-0 border-t border-default p-2"
-    >
+    <div v-if="$slots.footer" class="shrink-0 border-t border-default p-2">
       <slot
         name="footer"
         :collapsed="collapsed"

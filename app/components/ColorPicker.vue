@@ -13,11 +13,7 @@ const appConfig = useAppConfig()
 </script>
 
 <template>
-  <div
-    role="group"
-    aria-label="Primary color"
-    class="flex items-center"
-  >
+  <div role="group" aria-label="Primary color" class="flex items-center">
     <button
       v-for="color in colors"
       :key="color.name"

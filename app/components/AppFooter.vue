@@ -94,11 +94,7 @@ const footerActionsGhost = [
           />
 
           <!-- 페이지 액션 (<AppActions> 가 모바일에서 여기로 보냄) -->
-          <div
-            id="footer-actions"
-            class="contents"
-            :class="footerActionsGhost"
-          />
+          <div id="footer-actions" class="contents" :class="footerActionsGhost" />
         </div>
 
         <div class="flex justify-center">

@@ -78,15 +78,9 @@ const items = computed<SplitterItem[]>(() => {
 </script>
 
 <template>
-  <div
-    data-app-fixed
-    class="flex min-h-0 flex-1 flex-col"
-  >
+  <div data-app-fixed class="flex min-h-0 flex-1 flex-col">
     <!-- header / footer 는 app.vue. data-app-fixed: app.vue 가 화면 높이에 고정 -->
-    <div
-      class="flex min-h-0 flex-1"
-      :style="initialSizes"
-    >
+    <div class="flex min-h-0 flex-1" :style="initialSizes">
       <!-- desktop: left | main | right -->
       <USplitter
         v-if="isDesktop"
@@ -137,10 +131,7 @@ const items = computed<SplitterItem[]>(() => {
       </USplitter>
 
       <!-- mobile: main 만 표시, left/right 는 slideover -->
-      <div
-        v-else
-        class="flex-1 overflow-y-auto"
-      >
+      <div v-else class="flex-1 overflow-y-auto">
         <slot />
       </div>
     </div>

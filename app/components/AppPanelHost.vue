@@ -19,8 +19,5 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    ref="el"
-    class="h-full"
-  />
+  <div ref="el" class="h-full" />
 </template>

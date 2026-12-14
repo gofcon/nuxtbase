@@ -64,11 +64,7 @@ const snippets = computed(() => ({
       }"
     >
       <template #leading="{ item }">
-        <span
-          aria-hidden="true"
-          class="font-sans text-[10px] font-bold"
-          :style="{ color: item.tagColor }"
-        >{{ item.tag }}</span>
+        <span aria-hidden="true" class="font-sans text-[10px] font-bold" :style="{ color: item.tagColor }">{{ item.tag }}</span>
       </template>
 
       <template #list-trailing>
@@ -80,19 +76,14 @@ const snippets = computed(() => ({
         :key="file.value"
         #[file.slot]
       >
-        <div
-          class="py-4 lg:py-6 overflow-x-auto font-mono text-[11.5px]/[22px] lg:text-[15px]/7 text-default"
-        >
+        <div class="py-4 lg:py-6 overflow-x-auto font-mono text-[11.5px]/[22px] lg:text-[15px]/7 text-default">
           <div
             v-for="(line, index) in snippets[file.slot]"
             :key="index"
             class="px-3.5 lg:px-5 whitespace-pre"
             :class="line.highlight && 'bg-(--code-highlight)'"
           >
-            <span
-              class="inline-block w-[22px] lg:w-7"
-              :class="line.highlight ? 'text-muted' : 'text-dimmed'"
-            >{{ index + 1 }}</span><span
+            <span class="inline-block w-[22px] lg:w-7" :class="line.highlight ? 'text-muted' : 'text-dimmed'">{{ index + 1 }}</span><span
               v-for="(token, tokenIndex) in line.tokens"
               :key="tokenIndex"
               :class="token.class"

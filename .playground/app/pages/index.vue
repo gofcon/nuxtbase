@@ -37,11 +37,7 @@ const scripts = [{
       />
 
       <dl class="hidden lg:flex flex-col mt-12 max-w-[520px] border-t border-muted">
-        <div
-          v-for="script in scripts"
-          :key="script.command"
-          class="flex items-center justify-between gap-4 py-3 border-b border-muted"
-        >
+        <div v-for="script in scripts" :key="script.command" class="flex items-center justify-between gap-4 py-3 border-b border-muted">
           <dt class="font-mono text-[13px] text-highlighted">
             {{ script.command }}
           </dt>
