@@ -3,15 +3,15 @@ import { tv } from '#ui/utils/tv'
 
 /**
  * 설정 한 줄: 이름 (+ 설명) | 오른쪽 컨트롤 (스위치, 선택 상자, 입력 등)
- *   <GSettingRow :label="$t('settings.darkMode')" :description="$t('settings.darkModeHelp')" for="dark-mode">
+ *   <GBlockSettingRow :label="$t('settings.darkMode')" :description="$t('settings.darkModeHelp')" for="dark-mode">
  *     <USwitch id="dark-mode" v-model="dark" />
- *   </GSettingRow>
+ *   </GBlockSettingRow>
  * - 컨트롤은 이름 오른쪽. 이름 칸(최소 12rem)과 컨트롤이 한 줄에 안 들어가면 컨트롤이 아래로 내려감
  *   (화면 폭이 아니라 실제 남는 자리로 판단 → 스위치처럼 작은 것은 모바일에서도 오른쪽, 넓은 선택 상자는 아래)
  * - stacked: 항상 아래 (넓은 입력, 여러 줄 입력 등)
- * - tooltip: 이름 옆 도움말 아이콘 (ⓘ, GHint). 길거나 꼭 알아야 하는 내용은 description 에
+ * - tooltip: 이름 옆 도움말 아이콘 (ⓘ, GBlockHintText). 길거나 꼭 알아야 하는 내용은 description 에
  * - for: 컨트롤의 id → 이름을 눌러도 컨트롤로 이동, 스크린리더가 이름을 컨트롤의 라벨로 읽음
- * - 여러 줄을 묶을 때는 GSection divided 안에 두면 줄 사이에 구분선
+ * - 여러 줄을 묶을 때는 GBlockSection divided 안에 두면 줄 사이에 구분선
  */
 const props = defineProps<{
   /** 이름 (#label 슬롯으로도 전달 가능) */
@@ -58,22 +58,21 @@ const styles = computed(() => settingRow({ stacked: props.stacked }))
 <template>
   <div :class="styles.root({ class: [props.ui?.root, props.class] })">
     <div :class="styles.text({ class: props.ui?.text })">
-      <!-- 도움말 버튼은 label 밖에 (label 안이면 누를 때 컨트롤까지 눌림) -->
-      <div class="flex items-center gap-1.5">
-        <GIconText
-          :as="props.for ? 'label' : 'span'"
-          :for="props.for"
-          :icon="icon"
-          :icon-class="styles.icon({ class: props.ui?.icon })"
-          :truncate="false"
-          :class="styles.label({ class: props.ui?.label })"
-        >
-          <slot name="label">
-            {{ label }}
-          </slot>
-        </GIconText>
-        <GHint v-if="tooltip" :text="tooltip" class="text-sm" />
-      </div>
+      <!-- 도움말 ⓘ 는 GBlockHintText 가 label 밖에 둠 (label 안이면 누를 때 컨트롤까지 눌림) -->
+      <GBlockHintText
+        :as="props.for ? 'label' : 'span'"
+        :for="props.for"
+        :icon="icon"
+        :icon-class="styles.icon({ class: props.ui?.icon })"
+        :truncate="false"
+        :text-class="styles.label({ class: props.ui?.label })"
+        :hint="tooltip"
+        hint-class="text-sm"
+      >
+        <slot name="label">
+          {{ label }}
+        </slot>
+      </GBlockHintText>
       <p v-if="description || $slots.description" :class="styles.description({ class: props.ui?.description })">
         <slot name="description">
           {{ description }}

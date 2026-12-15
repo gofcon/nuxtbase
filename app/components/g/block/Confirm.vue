@@ -7,7 +7,7 @@
  * - onConfirm 을 주면 확인 버튼이 그 작업이 끝날 때까지 loading, 끝나면 닫힘
  *   (작업이 오류를 내면 창은 열린 채로 남음 → 오류 안내는 onConfirm 안에서)
  */
-export interface GConfirmProps {
+export interface GBlockConfirmProps {
   /** 제목 (예: 삭제할까요?) */
   title: string
   /** 설명 (여러 줄 가능) */
@@ -27,7 +27,7 @@ export interface GConfirmProps {
   onConfirm?: () => unknown | Promise<unknown>
 }
 
-const props = defineProps<GConfirmProps>()
+const props = defineProps<GBlockConfirmProps>()
 const emit = defineEmits<{ close: [value: boolean] }>()
 
 const loading = ref(false)

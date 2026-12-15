@@ -1,10 +1,10 @@
-import { GConfirm } from '#components'
-import type { GConfirmProps } from '../components/g/GConfirm.vue'
+import { GBlockConfirm } from '#components'
+import type { GBlockConfirmProps } from '../components/g/block/Confirm.vue'
 
-export type ConfirmOptions = GConfirmProps
+export type ConfirmOptions = GBlockConfirmProps
 
 /**
- * 확인 창을 열고 사용자의 선택을 기다림 (GConfirm + Nuxt UI useOverlay)
+ * 확인 창을 열고 사용자의 선택을 기다림 (GBlockConfirm + Nuxt UI useOverlay)
  *   const confirm = useConfirm()
  *   const ok = await confirm({ title: t('doc.deleteTitle'), description: t('doc.deleteMessage'), destructive: true })
  *   if (!ok) return
@@ -17,7 +17,7 @@ export function useConfirm() {
   const overlay = useOverlay()
 
   return async (options: ConfirmOptions): Promise<boolean> => {
-    const modal = overlay.create(GConfirm, { destroyOnClose: true })
+    const modal = overlay.create(GBlockConfirm, { destroyOnClose: true })
     const result = await modal.open(options)
     return result === true
   }

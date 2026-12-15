@@ -177,7 +177,7 @@ const count = ref(0)
 
 ### 공통 컴포넌트 (`G*`)
 
-회사 공통 UI 는 `app/components/g/` 에 있고 이름이 `G` 로 시작합니다 (Nuxt UI 는 `U*`, 화면 골격은 `App*`). playground 의 `/components` 에서 예시를 볼 수 있습니다.
+회사 공통 UI 는 `app/components/g/` 에 있고 이름이 `G` 로 시작합니다. (Nuxt UI 는 `U*`, 화면 골격은 `App*`). 단독 컴포넌트는 `g/` 바로 아래(`GIconText` 등), 다른 `G*` 를 조합한 컴포넌트는 `g/block/` 에 있고 이름이 `GBlock` 으로 시작합니다 (`g/block/Section.vue` → `GBlockSection`). playground 의 `/components` 에서 예시를 볼 수 있습니다.
 
 - `GIconText`: 제목이나 라벨처럼 글자만 있는 곳에 아이콘 + 글자.
   `<GIconText as="h3" icon="i-lucide-align-left" icon-class="text-primary">목차</GIconText>`
@@ -185,12 +185,12 @@ const count = ref(0)
   - 화면이 좁을 때 아이콘만 보이려면 `label-class="sr-only sm:not-sr-only"`. 글자는 화면에서만 숨고 스크린리더(sr)는 계속 읽습니다 (`hidden` 은 스크린리더에서도 사라지므로 쓰지 않음).
   - `icon-position="right"`, `:truncate="false"`, `as` 에 태그나 컴포넌트(`NuxtLink` 등)를 넘길 수 있습니다.
   - 아이콘만 쓸 때는 `UIcon`, 클릭하는 요소는 `UButton`, 상태 표시는 `UBadge` 를 씁니다.
-- `GSectionHeader`: 섹션 제목 줄. 아이콘 + 제목 (+ 설명) | 오른쪽 버튼.
-  `<GSectionHeader :title="$t('settings.title')" icon="i-lucide-palette" :actions="[{ label: $t('save'), icon: 'i-lucide-check', loading: saving, onClick: save }]" />`
+- `GBlockSectionHeader`: 섹션 제목 줄. 아이콘 + 제목 (+ 설명) | 오른쪽 버튼.
+  `<GBlockSectionHeader :title="$t('settings.title')" icon="i-lucide-palette" :actions="[{ label: $t('save'), icon: 'i-lucide-check', loading: saving, onClick: save }]" />`
   - `actions`: Nuxt UI 버튼 props 배열 (기본 `size: 'sm'`). 아이콘만 있는 버튼은 `'aria-label'` 도 줍니다.
   - `#actions` 슬롯: 버튼이 아닌 요소(검색창 등). 버튼보다 왼쪽에 놓입니다.
   - `description`, `as`(기본 `h2`), `icon-class`(기본 `text-primary`), `ui`(부분별 class) 를 받습니다.
-- `GConfirm` + `useConfirm()`: 확인 / 취소 창. `await` 로 선택(true / false)을 받습니다 (Nuxt UI `UModal` + `useOverlay`).
+- `GBlockConfirm` + `useConfirm()`: 확인 / 취소 창. `await` 로 선택(true / false)을 받습니다 (Nuxt UI `UModal` + `useOverlay`).
   ```ts
   const confirm = useConfirm()
   const ok = await confirm({ title: t('doc.deleteTitle'), description: t('doc.deleteMessage'), confirmLabel: t('common.delete'), destructive: true })
@@ -199,19 +199,19 @@ const count = ref(0)
   - 취소·Esc·바깥 클릭은 `false`. 버튼 기본 글자는 `nuxtbase.confirm.ok` / `cancel`.
   - `destructive`: 빨간 경고 아이콘과 확인 버튼. `icon` 으로 아이콘을 바꾸거나 `null` 로 없앱니다.
   - `onConfirm`: 확인 뒤 실행할 작업. 끝날 때까지 확인 버튼이 loading 이고 창이 유지되며, 오류가 나면 창이 열린 채로 남습니다 (오류 안내는 `onConfirm` 안에서).
-- `GSection` + `GSettingRow`: 설정 화면 틀. 섹션(제목 줄 + 본문 + `#footer`) 안에 "이름 (+ 설명) | 컨트롤" 줄을 둡니다.
+- `GBlockSection` + `GBlockSettingRow`: 설정 화면 틀. 섹션(제목 줄 + 본문 + `#footer`) 안에 "이름 (+ 설명) | 컨트롤" 줄을 둡니다.
   ```vue
-  <GSection :title="$t('settings.appearance')" icon="i-lucide-palette" divided>
-    <GSettingRow :label="$t('settings.darkMode')" :description="$t('settings.darkModeHelp')" for="dark-mode">
+  <GBlockSection :title="$t('settings.appearance')" icon="i-lucide-palette" divided>
+    <GBlockSettingRow :label="$t('settings.darkMode')" :description="$t('settings.darkModeHelp')" for="dark-mode">
       <USwitch id="dark-mode" v-model="dark" />
-    </GSettingRow>
+    </GBlockSettingRow>
     <template #footer>
       <UButton :label="$t('common.save')" />
     </template>
-  </GSection>
+  </GBlockSection>
   ```
-  - `GSection`: `variant` 은 `card`(테두리 상자, 기본) / `plain`(테두리 없음). `divided` 면 본문 줄 사이에 구분선 (`plain` 이면 제목 아래에도). 제목 관련 props·슬롯은 `GSectionHeader` 와 같고, `as="h3"` 이면 제목이 한 단계 작아집니다.
-  - `GSettingRow`: `label`, `description`, `icon`, `for`(컨트롤의 id → 이름을 눌러도 컨트롤로 이동, 스크린리더가 라벨로 읽음). 컨트롤은 이름 오른쪽에 두고, 이름 칸(최소 12rem)과 한 줄에 들어가지 않으면 아래로 내려갑니다 (스위치는 모바일에서도 오른쪽, 넓은 선택 상자는 아래). `stacked` 면 항상 아래(넓은 입력 등).
+  - `GBlockSection`: `variant` 은 `card`(테두리 상자, 기본) / `plain`(테두리 없음). `divided` 면 본문 줄 사이에 구분선 (`plain` 이면 제목 아래에도). 제목 관련 props·슬롯은 `GBlockSectionHeader` 와 같고, `as="h3"` 이면 제목이 한 단계 작아집니다. 제목 크기 등은 `:ui="{ title: 'text-xl' }"` (`ui` 항목: `root`, `header`, `body`, `footer`, `title`, `icon`, `description`, `actions`).
+  - `GBlockSettingRow`: `label`, `description`, `icon`, `for`(컨트롤의 id → 이름을 눌러도 컨트롤로 이동, 스크린리더가 라벨로 읽음). 컨트롤은 이름 오른쪽에 두고, 이름 칸(최소 12rem)과 한 줄에 들어가지 않으면 아래로 내려갑니다 (스위치는 모바일에서도 오른쪽, 넓은 선택 상자는 아래). `stacked` 면 항상 아래(넓은 입력 등).
 - `GBadge` + `defineBadgeMap`: 값에 따라 글자·색·아이콘이 정해지는 배지 (`UBadge` + 대응표).
   ```ts
   // app/utils/badges.ts (한 곳에 정의)
@@ -249,12 +249,14 @@ const count = ref(0)
   ```
   - `delay`(ms): 그 시간 안에 끝나면 보이지 않습니다 (빠른 요청의 깜빡임 방지). `label=""` 이면 아이콘만.
   - 아이콘은 Nuxt UI 로딩 아이콘(`appConfig.ui.icons.loading`)을 따릅니다. 빈 상태는 Nuxt UI `UEmpty` 를 씁니다.
-- 툴팁 (`GHint`): `GSectionHeader` / `GSection` / `GSettingRow` 에 `tooltip="…"` 을 주면 제목·이름 옆에 ⓘ 아이콘이 붙고, 마우스를 올리거나 Tab 으로 가면 설명이 보입니다. `actions` 버튼에도 `tooltip` 을 줄 수 있습니다 (아이콘만 있는 버튼은 `aria-label` 대신 써도 됨).
+- 툴팁 (`GHint`): `GBlockSectionHeader` / `GBlockSection` / `GBlockSettingRow` 에 `tooltip="…"` 을 주면 제목·이름 옆에 ⓘ 아이콘이 붙고, 마우스를 올리거나 Tab 으로 가면 설명이 보입니다. `actions` 버튼에도 `tooltip` 을 줄 수 있습니다 (아이콘만 있는 버튼은 `aria-label` 대신 써도 됨).
   ```vue
-  <GSettingRow :label="$t('sync')" :tooltip="$t('syncHelp')">…</GSettingRow>
-  <GSection :title="…" :actions="[{ icon: 'i-lucide-plus', tooltip: $t('add'), onClick: add }]">
-  <GHint :text="$t('help')" />  <!-- 다른 곳에 직접 -->
+  <GBlockSettingRow :label="$t('sync')" :tooltip="$t('syncHelp')">…</GBlockSettingRow>
+  <GBlockSection :title="…" :actions="[{ icon: 'i-lucide-plus', tooltip: $t('add'), onClick: add }]">
+  <GBlockHintText as="h3" icon="i-lucide-cloud" :hint="$t('syncHelp')">{{ $t('sync') }}</GBlockHintText>  <!-- 글자 + ⓘ -->
+  <GHint :text="$t('help')" />  <!-- ⓘ 만 -->
   ```
+  - `GBlockHintText` 는 `GIconText` + `GHint` 입니다. ⓘ 는 `as` 태그(제목, `label`) 밖에 붙습니다. `class` 는 바깥 묶음, 안쪽 글자는 `textClass`, 툴팁 옵션은 `hintTooltip`.
   - 터치 화면은 마우스를 올릴 수 없어 툴팁이 잘 열리지 않습니다. 꼭 알아야 하는 내용은 `description` 에 씁니다.
 - `useNotify()`: 알림 toast. 종류별 색과 아이콘을 한 곳에서 정합니다 (아이콘은 Nuxt UI 의 `app.config` `ui.icons.success / error / warning / info`).
   ```ts
@@ -273,7 +275,8 @@ const count = ref(0)
 layer 의 컴포넌트 위치:
 
 - `app/components/app/App*.vue`: 화면 골격(header, footer, 패널, 사용자 메뉴, 액션 등). 이름은 파일 이름 그대로 `AppHeader`, `AppLeftPanel` …
-- `app/components/g/G*.vue`: 화면 어디서나 쓰는 회사 공통 UI (`GIconText`, `GSectionHeader`, `GSection`, `GSettingRow`, `GBadge`, `GTime`, `GLoading`, `GConfirm`)
+- `app/components/g/G*.vue`: 회사 공통 UI 단독 컴포넌트 (`GIconText`, `GHint`, `GBadge`, `GTime`, `GLoading`)
+- `app/components/g/block/*.vue`: `G*` 를 조합한 컴포넌트 (`GBlockHintText`, `GBlockSectionHeader`, `GBlockSection`, `GBlockSettingRow`, `GBlockConfirm`). 폴더 이름이 이름 앞에 붙음 (Nuxt 기본 규칙)
 
 앱에서 **같은 이름**의 컴포넌트를 만들면 덮어씁니다. 덮어쓰기는 경로가 아니라 이름으로 정해지므로 `app/components/AppLeftPanel.vue` 든 `app/components/app/AppLeftPanel.vue` 든 됩니다.
 

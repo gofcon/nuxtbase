@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 데모: layer 의 범용 컴포넌트 (GSectionHeader, GConfirm + useConfirm)
+// 데모: layer 의 범용 컴포넌트 (GBlockSectionHeader, GBlockConfirm + useConfirm)
 definePageMeta({
   panels: { right: false }
 })
@@ -71,7 +71,7 @@ async function notifyApiError() {
   await $api('/api/__no_such_api__').catch(() => {})
 }
 
-// 설정 화면 (GSection + GSettingRow)
+// 설정 화면 (GBlockSection + GBlockSettingRow)
 const colorMode = useColorMode()
 const dark = computed({
   get: () => colorMode.value === 'dark',
@@ -117,7 +117,7 @@ const runRequest = async (ms: number) => {
   <div class="mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-6">
     <!-- 1. 기본: 아이콘 + 제목 + 저장 버튼 (loading) -->
     <UCard>
-      <GSectionHeader
+      <GBlockSectionHeader
         :title="$t('demo.section.appearance')"
         icon="i-lucide-palette"
         :actions="[{ label: $t('demo.save'), icon: 'i-lucide-check', loading: saving, onClick: save }]"
@@ -126,7 +126,7 @@ const runRequest = async (ms: number) => {
 
     <!-- 2. 설명 + 버튼 두 개 (보조 버튼은 neutral outline) -->
     <UCard>
-      <GSectionHeader
+      <GBlockSectionHeader
         :title="$t('demo.section.members')"
         :description="$t('demo.section.membersDescription')"
         icon="i-lucide-users"
@@ -139,7 +139,7 @@ const runRequest = async (ms: number) => {
 
     <!-- 3. #actions 슬롯: 버튼이 아닌 요소 (검색창) + 버튼 -->
     <UCard>
-      <GSectionHeader
+      <GBlockSectionHeader
         :title="$t('demo.section.documents')"
         icon="i-lucide-files"
         :actions="[{ icon: 'i-lucide-plus', tooltip: $t('demo.section.add') }]"
@@ -153,12 +153,12 @@ const runRequest = async (ms: number) => {
             class="w-40"
           />
         </template>
-      </GSectionHeader>
+      </GBlockSectionHeader>
     </UCard>
 
     <!-- 4. 작은 제목(h3), 아이콘 색 변경, 모바일에서는 버튼 아이콘만 -->
     <UCard>
-      <GSectionHeader
+      <GBlockSectionHeader
         as="h3"
         :title="$t('demo.section.danger')"
         icon="i-lucide-triangle-alert"
@@ -170,7 +170,7 @@ const runRequest = async (ms: number) => {
 
     <!-- 5. 아이콘 없이, 긴 제목은 말줄임 -->
     <UCard>
-      <GSectionHeader
+      <GBlockSectionHeader
         :title="$t('demo.section.longTitle')"
         :actions="[{ label: $t('demo.section.more'), trailingIcon: 'i-lucide-chevron-right', color: 'neutral', variant: 'ghost', to: '/panels' }]"
       />
@@ -178,7 +178,7 @@ const runRequest = async (ms: number) => {
 
     <!-- 6. 확인 창 (useConfirm) -->
     <UCard>
-      <GSectionHeader
+      <GBlockSectionHeader
         :title="$t('demo.confirm.title')"
         icon="i-lucide-message-circle-question"
         :description="confirmResult === undefined ? undefined : $t('demo.confirm.result', { value: String(confirmResult) })"
@@ -193,7 +193,7 @@ const runRequest = async (ms: number) => {
 
     <!-- 7. 알림 (useNotify) -->
     <UCard>
-      <GSectionHeader
+      <GBlockSectionHeader
         :title="$t('demo.notify.title')"
         icon="i-lucide-bell"
         :actions="[
@@ -207,24 +207,26 @@ const runRequest = async (ms: number) => {
       />
     </UCard>
 
-    <!-- 8. 설정 화면: GSection (plain, divided) + GSettingRow -->
-    <GSection
+    <!-- 8. 설정 화면: GBlockSection (plain, divided) + GBlockSettingRow -->
+    <GBlockSection
       :title="$t('demo.settings.title')"
       :tooltip="$t('demo.settings.tooltipSection')"
       :description="$t('demo.settings.description')"
       icon="i-lucide-palette"
       variant="plain"
       divided
+      as="h3"
+      :ui="{ title: 'text-xl', icon: 'text-xs', description: 'text-sm' }"
     >
-      <GSettingRow
+      <GBlockSettingRow
         :label="$t('demo.settings.darkMode')"
         :description="$t('demo.settings.darkModeHelp')"
         :tooltip="$t('demo.settings.tooltipDark')"
         for="demo-dark"
       >
         <USwitch id="demo-dark" v-model="dark" />
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.settings.language')" :description="$t('demo.settings.languageHelp')" icon="i-lucide-languages">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.settings.language')" :description="$t('demo.settings.languageHelp')" icon="i-lucide-languages">
         <USelect
           :model-value="locale"
           :items="languageItems"
@@ -232,23 +234,23 @@ const runRequest = async (ms: number) => {
           class="w-36"
           @update:model-value="setLocale($event as typeof locale)"
         />
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.settings.density')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.settings.density')">
         <USelect
           v-model="density"
           :items="[{ label: $t('demo.settings.compact'), value: 'compact' }, { label: $t('demo.settings.comfortable'), value: 'comfortable' }]"
           size="sm"
           class="w-36"
         />
-      </GSettingRow>
-      <GSettingRow
+      </GBlockSettingRow>
+      <GBlockSettingRow
         :label="$t('demo.settings.nickname')"
         :description="$t('demo.settings.nicknameHelp')"
         for="demo-nickname"
         stacked
       >
         <UInput id="demo-nickname" v-model="nickname" class="w-full" />
-      </GSettingRow>
+      </GBlockSettingRow>
 
       <template #footer>
         <UButton
@@ -258,24 +260,24 @@ const runRequest = async (ms: number) => {
           @click="notify.success($t('demo.section.saved'))"
         />
       </template>
-    </GSection>
+    </GBlockSection>
 
     <!-- 9. plain 섹션 + h3 소제목 묶음 -->
-    <GSection
+    <GBlockSection
       :title="$t('demo.settings.notifyTitle')"
       :description="$t('demo.settings.notifyDesc')"
       icon="i-lucide-bell"
       variant="plain"
     >
-      <GSection
+      <GBlockSection
         as="h3"
         :title="$t('demo.settings.email')"
         divided
         variant="plain"
       >
-        <GSettingRow :label="$t('demo.settings.email')" :description="$t('demo.settings.emailHelp')">
+        <GBlockSettingRow :label="$t('demo.settings.email')" :description="$t('demo.settings.emailHelp')">
           <USwitch v-model="emailOn" />
-        </GSettingRow>
+        </GBlockSettingRow>
         <div class="py-3">
           <UButton
             :label="$t('demo.settings.save')"
@@ -294,19 +296,19 @@ const runRequest = async (ms: number) => {
           @click="notify.success($t('demo.section.saved'))"
         />
 
-        <GSettingRow :label="$t('demo.settings.weekly')" :description="$t('demo.settings.weeklyHelp')">
+        <GBlockSettingRow :label="$t('demo.settings.weekly')" :description="$t('demo.settings.weeklyHelp')">
           <USwitch v-model="weeklyOn" />
-        </GSettingRow>
-      </GSection>
-      <GSection as="h3" :title="$t('demo.settings.push')" divided>
-        <GSettingRow :label="$t('demo.settings.push')">
+        </GBlockSettingRow>
+      </GBlockSection>
+      <GBlockSection as="h3" :title="$t('demo.settings.push')" divided>
+        <GBlockSettingRow :label="$t('demo.settings.push')">
           <USwitch v-model="pushOn" />
-        </GSettingRow>
-      </GSection>
-    </GSection>
+        </GBlockSettingRow>
+      </GBlockSection>
+    </GBlockSection>
 
     <!-- 10. 배지 (GBadge + defineBadgeMap) -->
-    <GSection
+    <GBlockSection
       :title="$t('demo.badge.title')"
       :description="$t('demo.badge.description')"
       icon="i-lucide-tag"
@@ -328,28 +330,28 @@ const runRequest = async (ms: number) => {
         />
         <GBadge value="done" :map="statusBadges" color="neutral" />
       </div>
-    </GSection>
+    </GBlockSection>
 
     <!-- 11. 날짜·숫자 (GTime + useFormat) -->
-    <GSection
+    <GBlockSection
       :title="$t('demo.format.title')"
       :description="$t('demo.format.description')"
       icon="i-lucide-calendar-clock"
       divided
     >
-      <GSettingRow :label="$t('demo.format.dateTime')">
+      <GBlockSettingRow :label="$t('demo.format.dateTime')">
         <GTime :value="sampleDate" />
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.format.date')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.format.date')">
         <GTime :value="sampleDate" format="date" />
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.format.time')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.format.time')">
         <GTime :value="sampleDate" format="time" />
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.format.long')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.format.long')">
         <GTime :value="sampleDate" :options="{ dateStyle: 'full', timeStyle: 'short' }" />
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.format.relative')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.format.relative')">
         <div class="flex flex-wrap gap-x-4 gap-y-1">
           <GTime
             v-for="time in recentTimes"
@@ -358,34 +360,34 @@ const runRequest = async (ms: number) => {
             relative
           />
         </div>
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.format.empty')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.format.empty')">
         <GTime :value="null" />
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.format.number')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.format.number')">
         {{ format.number(1234567.891) }} · {{ format.number(0.256, { style: 'percent' }) }}
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.format.bytes')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.format.bytes')">
         {{ format.bytes(512) }} · {{ format.bytes(1536000) }} · {{ format.bytes(5368709120) }}
-      </GSettingRow>
-    </GSection>
+      </GBlockSettingRow>
+    </GBlockSection>
 
     <!-- 12. 로딩 표시 (GLoading) -->
-    <GSection
+    <GBlockSection
       :title="$t('demo.loading.title')"
       :description="$t('demo.loading.description')"
       icon="i-lucide-loader-circle"
       divided
     >
-      <GSettingRow :label="$t('demo.loading.block')" stacked>
+      <GBlockSettingRow :label="$t('demo.loading.block')" stacked>
         <div class="w-full rounded-md border border-dashed border-default">
           <GLoading />
         </div>
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.loading.inline')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.loading.inline')">
         <GLoading variant="inline" size="sm" :label="$t('demo.loading.inlineLabel')" />
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.loading.overlay')" stacked>
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.loading.overlay')" stacked>
         <div class="relative w-full rounded-md border border-default p-4 text-sm">
           <p>{{ $t('demo.loading.overlayContent') }}</p>
           <UButton
@@ -396,8 +398,8 @@ const runRequest = async (ms: number) => {
           />
           <GLoading v-if="overlaySaving" variant="overlay" />
         </div>
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.loading.delay')" :description="$t('demo.loading.delayHelp')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.loading.delay')" :description="$t('demo.loading.delayHelp')">
         <UButton
           size="sm"
           variant="outline"
@@ -416,12 +418,12 @@ const runRequest = async (ms: number) => {
           size="sm"
           :delay="300"
         />
-      </GSettingRow>
-      <GSettingRow :label="$t('demo.loading.sizes')">
+      </GBlockSettingRow>
+      <GBlockSettingRow :label="$t('demo.loading.sizes')">
         <GLoading variant="inline" size="sm" label="" />
         <GLoading variant="inline" label="" />
         <GLoading variant="inline" size="lg" label="" />
-      </GSettingRow>
-    </GSection>
+      </GBlockSettingRow>
+    </GBlockSection>
   </div>
 </template>
