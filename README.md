@@ -54,6 +54,31 @@ export default defineAppConfig({
 })
 ```
 
+### 홈 화면 설치 (PWA manifest)
+
+`/site.webmanifest` 는 서버가 `app.config` 의 `site` 값으로 만듭니다 (`server/routes/site.webmanifest.ts`). `name`, `description`, `theme_color` 는 `site.name` / `site.description` / `site.themeColor`, `lang` 은 i18n `defaultLocale` 입니다. 나머지는 `site.manifest` 로 바꿉니다 (적은 항목만 바뀌고 나머지는 layer 값).
+
+```ts
+site: {
+  name: 'GLog — Local-First Lifelog',
+  manifest: { shortName: 'GLog', backgroundColor: '#0b0b0f' }
+}
+```
+
+| `site.manifest` | 기본값 | 뜻 |
+|---|---|---|
+| `shortName` | `site.name` | 홈 화면 아이콘 아래 짧은 이름 (12자 안팎) |
+| `startUrl` | `/` | 홈 화면에서 열 때 첫 주소 (`id` 로도 씀) |
+| `scope` | `/` | 앱 창으로 보일 주소 범위 |
+| `display` | `standalone` | 주소창 없는 앱 창 (`fullscreen`, `minimal-ui`, `browser`) |
+| `backgroundColor` | `#ffffff` | 앱을 열 때 시작 화면 배경 |
+| `orientation` | 없음 | 화면 방향 고정 (`portrait` 등) |
+| `icons` | `android-chrome-192x192.png`, `512x512.png` | `{ src, sizes, type, purpose }` 배열 |
+
+- 아이콘 그림만 바꿀 때는 앱 `public/` 에 같은 이름의 파일(`android-chrome-*.png`, `apple-touch-icon.png`, `favicon.*`)을 넣습니다.
+- 서버 없이 정적 배포(`nuxt generate`)하는 앱은 `nitro.prerender.routes` 에 `/site.webmanifest` 를 추가해야 파일이 만들어집니다.
+- manifest 는 설치 정보만 정합니다. 오프라인 동작·푸시 알림은 서비스 워커(예: `@vite-pwa/nuxt`)가 필요합니다.
+
 ### 메뉴 데이터
 
 메뉴는 JSON 파일이며 `useMenu('<이름>')` 으로 읽습니다 (빌드 시 포함).

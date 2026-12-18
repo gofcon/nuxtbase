@@ -1,21 +1,29 @@
-// PWA manifest: 이름/색은 app.config 의 site 값 사용
+// PWA manifest: app.config 의 site 값 (name, description, themeColor) + site.manifest
 export default defineEventHandler((event) => {
   const { site } = useAppConfig()
+  const manifest = site.manifest ?? {}
   // manifest 는 언어별로 나뉘지 않으므로 기본 언어 (nuxt.config i18n.defaultLocale)
   const lang = (useRuntimeConfig().public.i18n as { defaultLocale?: string } | undefined)?.defaultLocale ?? 'ko'
-  setResponseHeader(event, 'content-type', 'application/manifest+json')
-  return {
+  const startUrl = manifest.startUrl ?? '/'
+
+  // 표준 이름(snake_case)으로, 값이 없는 항목은 뺌
+  const body = Object.fromEntries(Object.entries({
+    id: startUrl,
     name: site.name,
-    short_name: site.name,
+    short_name: manifest.shortName || site.name,
     description: site.description,
     lang,
-    start_url: '/',
-    display: 'standalone',
+    start_url: startUrl,
+    scope: manifest.scope,
+    display: manifest.display ?? 'standalone',
+    orientation: manifest.orientation,
     theme_color: site.themeColor,
-    background_color: '#ffffff',
-    icons: [
-      { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' }
-    ]
-  }
+    background_color: manifest.backgroundColor,
+    icons: manifest.icons
+  }).filter(([, value]) => value !== undefined && value !== null && value !== ''))
+
+  setResponseHeader(event, 'content-type', 'application/manifest+json')
+  // 설정을 바꾸면 1시간 안에 반영
+  setResponseHeader(event, 'cache-control', 'public, max-age=3600')
+  return body
 })

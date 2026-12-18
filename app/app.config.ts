@@ -15,8 +15,31 @@ export default defineAppConfig({
     description: 'GOF Nuxt base layer',
     // 링크 공유 미리보기 이미지 (public 경로)
     ogImage: '/android-chrome-512x512.png',
-    // 모바일 브라우저 주소창 색 (gof-500)
-    themeColor: '#505f6d'
+    // 모바일 브라우저 주소창 색 (gof-500), manifest 의 theme_color
+    themeColor: '#505f6d',
+
+    // PWA manifest (/site.webmanifest). name / description / theme_color 는 위 site 값을 씀
+    // 앱에서는 바꿀 항목만: site: { manifest: { shortName: 'GLog' } }
+    manifest: {
+      // 홈 화면 아이콘 아래 짧은 이름 (12자 안팎). 없으면 site.name
+      shortName: undefined as string | undefined,
+      // 홈 화면에서 열 때 첫 주소 (id 로도 사용: 브라우저가 같은 앱으로 알아보는 기준)
+      startUrl: '/',
+      // 앱 창으로 보일 주소 범위 (벗어나면 브라우저 화면)
+      scope: '/',
+      // standalone: 주소창 없는 앱 창 / fullscreen / minimal-ui / browser
+      display: 'standalone' as 'standalone' | 'fullscreen' | 'minimal-ui' | 'browser',
+      // 앱을 열 때 잠깐 보이는 시작 화면 배경
+      backgroundColor: '#ffffff',
+      // 화면 방향 고정 (portrait 등). 없으면 기기 설정을 따름
+      orientation: undefined as 'any' | 'natural' | 'portrait' | 'landscape' | undefined,
+      // 아이콘 (public 경로). 앱 public/ 에 같은 이름 파일을 넣으면 그 그림이 쓰임
+      // purpose: 'maskable' 은 가운데 80% 안에 로고를 둔 그림 (안드로이드에서 모양에 맞게 잘림)
+      icons: [
+        { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' }
+      ] as { src: string, sizes: string, type?: string, purpose?: 'any' | 'maskable' | 'monochrome' }[]
+    }
   },
 
   header: {
