@@ -38,7 +38,16 @@ export default defineAppConfig({
       icons: [
         { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
         { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' }
-      ] as { src: string, sizes: string, type?: string, purpose?: 'any' | 'maskable' | 'monochrome' }[]
+      ] as { src: string, sizes: string, type?: string, purpose?: 'any' | 'maskable' | 'monochrome' }[],
+      // 휴대폰 "공유" 목록에 이 앱이 나타나게 (설치된 앱, 안드로이드 Chrome 등. iOS Safari 는 지원 안 함)
+      // 공유한 내용을 받을 페이지(action)는 앱이 만듦. GET 이면 ?title=&text=&url= 로 전달
+      //   shareTarget: { action: '/share', method: 'GET', params: { title: 'title', text: 'text', url: 'url' } }
+      shareTarget: undefined as {
+        action: string
+        method?: 'GET' | 'POST'
+        enctype?: 'application/x-www-form-urlencoded' | 'multipart/form-data'
+        params: { title?: string, text?: string, url?: string }
+      } | undefined
     }
   },
 

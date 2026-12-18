@@ -3,7 +3,13 @@ export default defineAppConfig({
   site: {
     manifest: {
       // 홈 화면 아이콘 아래 짧은 이름 (없으면 site.name)
-      shortName: 'base'
+      shortName: 'base',
+      // 공유 목록에 나타나게: 공유한 내용이 /share?title=&text=&url= 로 열림 (pages/share.vue)
+      shareTarget: {
+        action: '/share',
+        method: 'GET',
+        params: { title: 'title', text: 'text', url: 'url' }
+      }
     }
   }
 })

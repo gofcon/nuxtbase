@@ -19,7 +19,9 @@ export default defineEventHandler((event) => {
     orientation: manifest.orientation,
     theme_color: site.themeColor,
     background_color: manifest.backgroundColor,
-    icons: manifest.icons
+    icons: manifest.icons,
+    // 휴대폰 "공유" 목록에 나타나게 (설정한 앱만)
+    share_target: manifest.shareTarget
   }).filter(([, value]) => value !== undefined && value !== null && value !== ''))
 
   setResponseHeader(event, 'content-type', 'application/manifest+json')

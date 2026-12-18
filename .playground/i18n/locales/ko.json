@@ -9,7 +9,9 @@
     "guide": "가이드",
     "help": "도움말",
     "components": "컴포넌트",
-    "componentsDemo": "범용 컴포넌트 예시 (GSection, GBadge, GTime, GLoading, GConfirm …)"
+    "componentsDemo": "범용 컴포넌트 예시 (GSection, GBadge, GTime, GLoading, GConfirm …)",
+    "share": "공유 받기",
+    "shareDemo": "휴대폰 공유 목록으로 받은 내용 (site.manifest.shareTarget)"
   },
   "demo": {
     "save": "저장",
@@ -124,6 +126,16 @@
       "slow": "느린 요청 (2초)",
       "delayHelp": "0.3초 안에 끝나면 아예 보이지 않습니다.",
       "sizes": "크기 (sm · md · lg, 문구 없이)"
+    },
+    "share": {
+      "title": "공유로 받은 내용",
+      "description": "휴대폰 공유 목록에서 이 앱을 고르면 이 페이지가 열립니다.",
+      "fieldTitle": "제목",
+      "fieldText": "내용",
+      "fieldUrl": "주소",
+      "emptyTitle": "받은 내용이 없습니다",
+      "emptyDescription": "앱을 홈 화면에 설치한 뒤 다른 앱에서 공유를 눌러 이 앱을 고르세요.",
+      "tryIt": "예시 주소로 열기"
     }
   }
 }

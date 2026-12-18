@@ -9,7 +9,9 @@
     "guide": "Guide",
     "help": "Help",
     "components": "Components",
-    "componentsDemo": "Shared component examples (GSection, GBadge, GTime, GLoading, GConfirm …)"
+    "componentsDemo": "Shared component examples (GSection, GBadge, GTime, GLoading, GConfirm …)",
+    "share": "Share target",
+    "shareDemo": "Content received from the share sheet (site.manifest.shareTarget)"
   },
   "demo": {
     "save": "Save",
@@ -124,6 +126,16 @@
       "slow": "Slow request (2s)",
       "delayHelp": "Never shows if it finishes within 0.3s.",
       "sizes": "Sizes (sm · md · lg, no label)"
+    },
+    "share": {
+      "title": "Shared with this app",
+      "description": "Opens when you pick this app from the phone's share sheet.",
+      "fieldTitle": "Title",
+      "fieldText": "Text",
+      "fieldUrl": "URL",
+      "emptyTitle": "Nothing shared yet",
+      "emptyDescription": "Install the app on your home screen, then share from another app and pick this one.",
+      "tryIt": "Open with a sample"
     }
   }
 }

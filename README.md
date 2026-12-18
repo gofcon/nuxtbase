@@ -74,7 +74,21 @@ site: {
 | `backgroundColor` | `#ffffff` | 앱을 열 때 시작 화면 배경 |
 | `orientation` | 없음 | 화면 방향 고정 (`portrait` 등) |
 | `icons` | `android-chrome-192x192.png`, `512x512.png` | `{ src, sizes, type, purpose }` 배열 |
+| `shareTarget` | 없음 | 휴대폰 "공유" 목록에 이 앱이 나타나게 (아래) |
 
+- **공유 목록에 나타나게** (`shareTarget`): 설치된 앱에서 다른 앱의 "공유" 를 누르면 목록에 이 앱이 보이고, 고르면 `action` 페이지가 열립니다.
+  ```ts
+  manifest: {
+    shareTarget: {
+      action: '/share',                                    // 열 페이지 (앱이 만듦)
+      method: 'GET',                                       // 내용을 주소 뒤에 붙여 전달 → /share?title=&text=&url=
+      params: { title: 'title', text: 'text', url: 'url' } // 각 값을 어떤 이름으로 받을지
+    }
+  }
+  ```
+  - 받는 페이지에서는 `useRoute().query` 로 읽습니다. 앱에 따라 주소를 `url` 대신 `text` 안에 넣어 보내기도 합니다 (playground `pages/share.vue` 참고).
+  - 안드로이드 Chrome·Edge 등에서 **설치한 앱**만 나타납니다. iOS Safari 는 지원하지 않습니다. 설정을 바꾸면 앱을 다시 설치해야 반영되는 기기가 많습니다.
+  - 파일 공유(`POST` + `multipart/form-data`)는 받는 서버 처리나 서비스 워커가 따로 필요합니다.
 - 아이콘 그림만 바꿀 때는 앱 `public/` 에 같은 이름의 파일(`android-chrome-*.png`, `apple-touch-icon.png`, `favicon.*`)을 넣습니다.
 - 서버 없이 정적 배포(`nuxt generate`)하는 앱은 `nitro.prerender.routes` 에 `/site.webmanifest` 를 추가해야 파일이 만들어집니다.
 - manifest 는 설치 정보만 정합니다. 오프라인 동작·푸시 알림은 서비스 워커(예: `@vite-pwa/nuxt`)가 필요합니다.

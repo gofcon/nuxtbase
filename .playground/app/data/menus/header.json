@@ -22,6 +22,12 @@
         "to": "/components"
       },
       {
+        "label": "menu.share",
+        "description": "menu.shareDemo",
+        "icon": "i-lucide-share-2",
+        "to": "/share"
+      },
+      {
         "label": "Basel",
         "description": "Basel Accord",
         "icon": "i-lucide-cloud-download"
