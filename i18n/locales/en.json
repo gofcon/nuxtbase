@@ -32,7 +32,18 @@
       "google": "Continue with Google",
       "startFailed": "Could not start login.",
       "failed": "Login failed. ({error})",
-      "home": "Home"
+      "home": "Home",
+      "descriptionEmail": "Log in with your email or Google account.",
+      "signUpTitle": "Sign up for {name}",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least {min} characters",
+      "signIn": "Log in",
+      "signUp": "Sign up",
+      "toSignUp": "No account? Sign up",
+      "toSignIn": "Already have an account? Log in",
+      "or": "or"
     },
     "error": {
       "notFound": "Page not found",
@@ -55,6 +66,63 @@
     },
     "loading": {
       "label": "Loading…"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "color": "Personal color",
+      "colorHint": "Used to show your information. Applies on all your devices.",
+      "colorSaveFailed": "Could not save your personal color",
+      "colorMode": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "language": "Language",
+      "languageHint": "Saved in this browser.",
+      "colors": {
+        "indigo": "Indigo",
+        "orange": "Orange",
+        "emerald": "Emerald",
+        "sky": "Sky",
+        "violet": "Violet",
+        "rose": "Rose",
+        "amber": "Amber"
+      }
+    },
+    "organization": {
+      "title": "Organization",
+      "create": "New organization",
+      "created": "Organization created",
+      "name": "Organization name",
+      "limitReached": "You can belong to up to {limit} organizations",
+      "switch": "Switch organization",
+      "personal": "Personal",
+      "memberCount": "Members: {count}",
+      "none": "No organization yet",
+      "noneDescription": "Create an organization or accept an invitation.",
+      "members": "Members",
+      "me": "me",
+      "role": "Role",
+      "roles": {
+        "owner": "Owner",
+        "admin": "Admin",
+        "member": "Member"
+      },
+      "remove": "Remove",
+      "removeTitle": "Remove this member?",
+      "removeMessage": "{name} will leave this organization.",
+      "leave": "Leave",
+      "leaveTitle": "Leave this organization?",
+      "leaveMessage": "After leaving {name}, you need a new invitation to come back.",
+      "invite": "Invite",
+      "inviteEmail": "Email to invite",
+      "sendInvite": "Send invite",
+      "invited": "Invited {email}",
+      "cancelInvite": "Cancel invitation",
+      "expires": "Expires",
+      "received": "Invitations received: {count}",
+      "accept": "Accept",
+      "accepted": "Invitation accepted",
+      "reject": "Decline"
     }
   }
 }

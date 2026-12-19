@@ -11,7 +11,9 @@
     "components": "Components",
     "componentsDemo": "Shared component examples (GSection, GBadge, GTime, GLoading, GConfirm …)",
     "share": "Share target",
-    "shareDemo": "Content received from the share sheet (site.manifest.shareTarget)"
+    "shareDemo": "Content received from the share sheet (site.manifest.shareTarget)",
+    "settings": "Settings",
+    "settingsDemo": "Appearance, personal color and organization (GBlockAppearance, GBlockOrganization)"
   },
   "demo": {
     "save": "Save",
@@ -136,6 +138,8 @@
       "emptyTitle": "Nothing shared yet",
       "emptyDescription": "Install the app on your home screen, then share from another app and pick this one.",
       "tryIt": "Open with a sample"
-    }
+    },
+    "preview": "Preview",
+    "orgStats": "Admins: {count}"
   }
 }

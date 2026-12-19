@@ -11,5 +11,11 @@ export default defineAppConfig({
         params: { title: 'title', text: 'text', url: 'url' }
       }
     }
+  },
+  auth: {
+    // 이메일 · 비밀번호 로그인도 켜기
+    providers: ['google', 'email'],
+    // 조직 · 멤버 켜기 (설정 페이지의 GBlockOrganization)
+    organization: { enabled: true }
   }
 })

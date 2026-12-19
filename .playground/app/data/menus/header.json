@@ -28,6 +28,12 @@
         "to": "/share"
       },
       {
+        "label": "menu.settings",
+        "description": "menu.settingsDemo",
+        "icon": "i-lucide-settings",
+        "to": "/settings"
+      },
+      {
         "label": "Basel",
         "description": "Basel Accord",
         "icon": "i-lucide-cloud-download"

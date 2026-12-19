@@ -11,7 +11,9 @@
     "components": "컴포넌트",
     "componentsDemo": "범용 컴포넌트 예시 (GSection, GBadge, GTime, GLoading, GConfirm …)",
     "share": "공유 받기",
-    "shareDemo": "휴대폰 공유 목록으로 받은 내용 (site.manifest.shareTarget)"
+    "shareDemo": "휴대폰 공유 목록으로 받은 내용 (site.manifest.shareTarget)",
+    "settings": "설정",
+    "settingsDemo": "화면 설정 · 개인 색 · 조직 (GBlockAppearance, GBlockOrganization)"
   },
   "demo": {
     "save": "저장",
@@ -136,6 +138,8 @@
       "emptyTitle": "받은 내용이 없습니다",
       "emptyDescription": "앱을 홈 화면에 설치한 뒤 다른 앱에서 공유를 눌러 이 앱을 고르세요.",
       "tryIt": "예시 주소로 열기"
-    }
+    },
+    "preview": "미리보기",
+    "orgStats": "관리자 {count}명"
   }
 }

@@ -39,6 +39,20 @@ export interface PagePanelOptions {
   minSize?: number
   /** 이 페이지에서만 쓰는 최대 크기 (없으면 app.config) */
   maxSize?: number
+  /** 이 페이지에서 모바일 slideover 폭 (없으면 app.config 의 mobileSize). left / right 만 */
+  mobileSize?: PanelMobileSize
+}
+
+/** 모바일(lg 미만) slideover 폭: xs 20rem · sm 24rem · md 28rem · lg 32rem · full 화면 전체 */
+export type PanelMobileSize = 'xs' | 'sm' | 'md' | 'lg' | 'full'
+
+// sm: 도 함께: USlideover 기본값 sm:max-w-md 가 640px 이상에서 이기지 않게
+const MOBILE_SIZE_CLASS: Record<PanelMobileSize, string> = {
+  xs: 'max-w-xs sm:max-w-xs',
+  sm: 'max-w-sm sm:max-w-sm',
+  md: 'max-w-md sm:max-w-md',
+  lg: 'max-w-lg sm:max-w-lg',
+  full: 'max-w-none sm:max-w-none'
 }
 
 export type PagePanels = Partial<Record<PanelId, false | PagePanelOptions>>
@@ -180,7 +194,14 @@ export function usePagePanels() {
     return !!name && !appConfig.header.noControllerLayouts.includes(name)
   }
 
-  return { options, enabled, open, component, size, sizeKey, hasLayoutPanels }
+  /** 모바일 slideover 의 폭 class (페이지 mobileSize → app.config → xs) */
+  const mobileClass = (id: 'left' | 'right') => {
+    const value = option(id)
+    const size = (value ? value.mobileSize : undefined) ?? panels[id].mobileSize ?? 'xs'
+    return MOBILE_SIZE_CLASS[size] ?? MOBILE_SIZE_CLASS.xs
+  }
+
+  return { options, enabled, open, component, size, sizeKey, hasLayoutPanels, mobileClass }
 }
 
 /**

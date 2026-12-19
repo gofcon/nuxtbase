@@ -32,7 +32,18 @@
       "google": "Google 로 계속하기",
       "startFailed": "로그인을 시작하지 못했습니다.",
       "failed": "로그인에 실패했습니다. ({error})",
-      "home": "홈으로"
+      "home": "홈으로",
+      "descriptionEmail": "이메일 또는 Google 계정으로 로그인하세요.",
+      "signUpTitle": "{name} 가입",
+      "name": "이름",
+      "email": "이메일",
+      "password": "비밀번호",
+      "passwordHint": "{min}자 이상",
+      "signIn": "로그인",
+      "signUp": "가입하기",
+      "toSignUp": "계정이 없나요? 가입하기",
+      "toSignIn": "이미 계정이 있나요? 로그인",
+      "or": "또는"
     },
     "error": {
       "notFound": "페이지를 찾을 수 없습니다",
@@ -55,6 +66,63 @@
     },
     "loading": {
       "label": "불러오는 중…"
+    },
+    "appearance": {
+      "title": "화면 설정",
+      "color": "개인 색",
+      "colorHint": "내 정보를 표시할 때 쓰는 색입니다. 모든 기기에 함께 적용됩니다.",
+      "colorSaveFailed": "개인 색을 저장하지 못했습니다",
+      "colorMode": "테마",
+      "system": "시스템",
+      "light": "라이트",
+      "dark": "다크",
+      "language": "언어",
+      "languageHint": "이 브라우저에 저장됩니다.",
+      "colors": {
+        "indigo": "남색",
+        "orange": "주황",
+        "emerald": "초록",
+        "sky": "하늘",
+        "violet": "보라",
+        "rose": "장미",
+        "amber": "호박"
+      }
+    },
+    "organization": {
+      "title": "조직",
+      "create": "조직 만들기",
+      "created": "조직을 만들었습니다",
+      "name": "조직 이름",
+      "limitReached": "조직은 {limit}개까지 속할 수 있습니다",
+      "switch": "조직 전환",
+      "personal": "개인",
+      "memberCount": "멤버 {count}명",
+      "none": "속한 조직이 없습니다",
+      "noneDescription": "조직을 만들거나 초대를 받아 참여하세요.",
+      "members": "멤버",
+      "me": "나",
+      "role": "역할",
+      "roles": {
+        "owner": "소유자",
+        "admin": "관리자",
+        "member": "멤버"
+      },
+      "remove": "내보내기",
+      "removeTitle": "멤버를 내보낼까요?",
+      "removeMessage": "{name} 님이 이 조직에서 나가게 됩니다.",
+      "leave": "나가기",
+      "leaveTitle": "조직에서 나갈까요?",
+      "leaveMessage": "{name} 에서 나가면 다시 초대를 받아야 들어올 수 있습니다.",
+      "invite": "초대",
+      "inviteEmail": "초대할 이메일",
+      "sendInvite": "초대 보내기",
+      "invited": "{email} 님을 초대했습니다",
+      "cancelInvite": "초대 취소",
+      "expires": "만료",
+      "received": "받은 초대 {count}건",
+      "accept": "수락",
+      "accepted": "초대를 수락했습니다",
+      "reject": "거절"
     }
   }
 }

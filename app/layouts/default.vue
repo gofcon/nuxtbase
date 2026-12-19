@@ -135,7 +135,7 @@ const items = computed<SplitterItem[]>(() => {
       v-model:open="leftOpen"
       side="left"
       :title="$t('nuxtbase.panel.left')"
-      :ui="{ content: 'max-w-xs' }"
+      :ui="{ content: page.mobileClass('left') }"
     >
       <template #body>
         <slot name="left">
@@ -150,7 +150,7 @@ const items = computed<SplitterItem[]>(() => {
       v-model:open="rightOpen"
       side="right"
       :title="$t('nuxtbase.panel.right')"
-      :ui="{ content: 'max-w-xs' }"
+      :ui="{ content: page.mobileClass('right') }"
     >
       <template #body>
         <slot name="right">

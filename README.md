@@ -187,6 +187,7 @@ definePageMeta({
 - `component`: 전역 컴포넌트 이름(`app/components/global/` 또는 `*.global.vue`) 또는 `() => import('~/components/KicsDetail.vue')`. 없으면 `AppLeftPanel` / `AppRightPanel` / `AppBottomPanel`.
 - `size`: 들어올 때 크기 (단위는 `app.config` 의 `sizeUnit`). 이 페이지에서 드래그로 바꾼 크기는 cookie 에 저장하지 않고, `size` 가 없는 페이지로 가면 원래 크기로 돌아갑니다.
 - `minSize` / `maxSize`: 이 페이지에서만 쓰는 드래그 범위. 없으면 `app.config` 값입니다.
+- `mobileSize`: 모바일(lg 미만)에서 left / right 패널이 slideover 로 열릴 때 폭. `xs`(20rem) · `sm`(24rem) · `md`(28rem) · `lg`(32rem) · `full`(화면 전체). 없으면 `app.config` 의 `panels.left.mobileSize` / `panels.right.mobileSize` (기본 `xs`).
 - `false`: 패널, header 컨트롤러, 단축키가 모두 빠집니다.
 - `teleport: true`: 패널을 빈 대상으로 두고, 페이지가 `<AppPanelTeleport to="left">...</AppPanelTeleport>` 로 내용을 보냅니다. 페이지의 상태를 그대로 쓸 수 있습니다 (브라우저에서만 그려짐). 직접 다루려면 `usePanelTargets()` 의 `leftTarget` / `rightTarget` / `bottomTarget` 을 씁니다.
 
@@ -309,13 +310,105 @@ const count = ref(0)
   - `toErrorMessage(err, fallback)`: 오류 객체에서 문구를 꺼내는 함수 (서버의 `statusMessage` → `message` → 오류의 `message`).
   - `$api` 의 오류 알림도 `useNotify` 를 씁니다. `$api` 를 쓰면 실패 알림이 이미 뜨므로 `catch` 에서 다시 알리지 않습니다 (알림을 직접 하려면 `{ silent: true }`).
 
+### 로그인 (better-auth)
+
+`app.config` 의 `auth`:
+
+```ts
+auth: {
+  loginPath: '/login',
+  home: '/',
+  providers: ['google', 'email'],   // google: Google 버튼, email: 이메일 · 비밀번호 (가입 포함)
+  protectApi: true,                 // /api/** 를 로그인 필수로 (기본 false)
+  publicApiRoutes: [                // protectApi 일 때 로그인 없이 부를 수 있는 API
+    '/api/health',                  // 이 경로만
+    '/api/public/**',               // 아래 전부
+    { path: '/api/hook', methods: ['POST'] }
+  ],
+  organization: { enabled: true, limit: 3, autoPersonalOrg: true, personalOrgName: '{name}의 공간' }
+}
+```
+
+- `.env` 의 `BETTER_AUTH_URL` 이 앱 주소입니다. 다른 주소에서도 로그인 요청을 받으려면 `BETTER_AUTH_TRUSTED_ORIGINS` 에 쉼표로 적습니다 (`*` 가능). `pnpm dev` 에서는 localhost 의 모든 포트를 믿습니다.
+- `protectApi` 는 `OPTIONS` 도 막습니다. 다른 도메인에서 부르는 API(CORS)는 `publicApiRoutes` 에 `methods: ['OPTIONS', …]` 를 함께 적습니다.
+- `/api/auth/**`(로그인) 와 `/api/_*`(Nuxt 내부) 는 항상 공개입니다. 웹훅처럼 세션 없이 오는 API 는 `publicApiRoutes` 에 넣고, 핸들러에서 토큰 · 서명을 직접 검사합니다.
+- 화면: `useAuth()` → `user`, `loggedIn`, `signIn('google')`, `signInEmail()`, `signUpEmail()`, `signOut()`, `fetchSession()`, `client` (better-auth client 그대로, 조직 API 포함). 로그인이 필요한 페이지는 `definePageMeta({ auth: true })`.
+- 서버: `getAuthSession(event)` (없으면 null), `requireAuthSession(event)` / `requireUser(event)` (없으면 401). 한 요청에서 여러 번 불러도 세션은 한 번만 읽습니다.
+- 사용자 메뉴 `AppUserMenu` 에 앱 메뉴를 더하려면 `:items="[[{ label: '설정', icon: 'i-lucide-settings', to: '/settings' }]]"` (언어 아래, 로그아웃 위). 조직이 2개 이상이면 조직 전환 메뉴가 생깁니다.
+
+**앱에서 better-auth 옵션 더하기** (`server/plugins/auth.ts`):
+
+```ts
+export default defineNitroPlugin(() => {
+  defineNuxtbaseAuth({
+    user: { additionalFields: { plan: { type: 'string', required: false, input: false } } },
+    databaseHooks: { user: { create: { after: async (user) => { /* 앱 데이터 준비 */ } } } },
+    trustedOrigins: ['https://app.example.com'],
+    // 세션 조회 · /api/auth/** 전에 끝나야 하는 일 (새 열 만들기 등)
+    ready: () => prepareAppSchema(),
+    // organization 플러그인 옵션 (초대 메일 등)
+    organization: { sendInvitationEmail: async ({ email, id }) => { /* 메일 보내기 */ } }
+  })
+})
+```
+
+- `plugins` · `trustedOrigins` 는 이어 붙이고, `user.additionalFields` 는 합치고, `databaseHooks` 는 layer 것 다음에 차례로 실행합니다. 나머지 값은 앱 값이 이깁니다. `database` 를 주면 layer 의 drizzle 연결 대신 그것을 씁니다.
+- `ready`: better-auth 는 스키마 검사 실패를 프로세스가 끝날 때까지 기억합니다. 앱이 열을 더하는 일은 `ready` 에서 하면 세션 조회보다 먼저 끝납니다.
+
+**DB 테이블** (`server/database/schema.ts`): better-auth 가 쓰는 테이블은 better-auth 기본 열 이름(camelCase: `emailVerified`, `userId`, `createdAt` …)을 씁니다. 앱이 만드는 테이블은 snake_case 로 구분합니다. 테이블을 만들거나 바꾸려면 `pnpm db:push` (`.env` 의 `DATABASE_URL` DB 에 반영).
+
+### 화면 설정 · 개인 색
+
+```vue
+<GBlockAppearance :locale-flags="{ ko: '🇰🇷', en: '🇺🇸' }">
+  <template #preview="{ color }">앱의 개인 색 미리보기</template>
+  <template #extra><GBlockSettingRow label="앱 설정">…</GBlockSettingRow></template>
+</GBlockAppearance>
+```
+
+- 행: 개인 색 (로그인 + `personalColor.enabled`), 테마 (시스템 · 라이트 · 다크), 언어 (2개 이상일 때). 고르면 바로 저장됩니다. 행을 끄려면 `:show="{ language: false }"`.
+- props: `title`, `description`, `icon`, `tooltip`, `as`, `variant`, `actions`, `colorVariant` (`circle` | `card`), `ui` (섹션), `rowUi` (각 행).
+- 개인 색 설정 (`app.config`):
+  ```ts
+  personalColor: {
+    enabled: true,
+    default: '#4f46e5',               // 고르지 않은 사용자의 색
+    presets: [{ id: 'indigo', color: '#4f46e5' }, …]  // 이름: nuxtbase.appearance.colors.<id>
+  }
+  ```
+  `app.config` 의 배열은 layer 값에 **이어 붙습니다** (Nuxt 의 `defuFn` 병합). 통째로 바꾸려면 함수로 줍니다: `presets: () => [{ id: 'teal', color: '#0d9488' }]` (함수는 layer 값을 받아 그 결과로 바뀜). `auth.providers` 도 같습니다.
+- 저장: `user.color` (better-auth 추가 필드, `input: false` 라 가입 · 수정 요청으로는 못 바꿈). `PUT /api/nuxtbase/user/color { color: '#rrggbb' }`.
+- `useUserColor()` → `color` (지금 색), `presetId` (프리셋에 없으면 `'custom'`), `presets`, `saving`, `setColor(idOrHex)` (실패하면 원래 색으로 돌아가고 오류를 던짐).
+- 공용 함수 (app · server 자동 import): `isHexColor(value)`, `resolvePersonalColor([후보…], fallback)` → 처음 나오는 HEX(소문자).
+- `GColorSwatchPicker`: 색 견본 라디오 (`v-model`, `items: { value, color, label }[]`, `variant`, `disabled`).
+
+### 조직 · 멤버
+
+`auth.organization.enabled: true` 면 better-auth `organization` 플러그인이 켜집니다.
+
+```vue
+<GBlockOrganization>
+  <template #stats="{ organization, members }">활성 조직 카드에 앱 통계</template>
+  <template #member-extra="{ member }">멤버 행 오른쪽에 앱 정보</template>
+</GBlockOrganization>
+```
+
+- 화면: 받은 초대 (수락 · 거절), 활성 조직 (전환 · 만들기 · 나가기), 멤버 (역할 바꾸기 · 내보내기), 초대 보내기 · 취소.
+- 역할: `owner` (모두) · `admin` (초대 · 멤버 내보내기) · `member` (보기만). owner 는 나가거나 내보낼 수 없습니다.
+- 받은 초대는 **이메일 인증을 한 계정**에만 보입니다 (better-auth 보안 규칙: 남의 이메일로 가입해 초대를 가로채지 못하게). Google 계정은 인증된 상태입니다. 이메일 · 비밀번호 가입자도 받게 하려면 앱에서 `defineNuxtbaseAuth({ emailVerification: { sendVerificationEmail } })` 로 인증 메일을 보냅니다.
+- 활성 조직에서 나가거나 내보내지면 남은 첫 조직으로 바뀝니다.
+- 초대는 기본으로 메일을 보내지 않습니다. 초대받은 이메일로 로그인하면 "받은 초대" 에 나타납니다. 메일을 보내려면 `defineNuxtbaseAuth({ organization: { sendInvitationEmail: async ({ email, id, organization }) => { … } } })` 처럼 organization 플러그인 옵션을 넘깁니다.
+- `autoPersonalOrg`: 처음 로그인할 때 조직이 하나도 없으면 개인 조직(`metadata.isDefault`)을 만들고 활성 조직으로 지정합니다. 같은 사용자는 항상 같은 id 라 두 번 만들어지지 않습니다.
+- `useOrganization()` → `organizations`, `active`, `members`, `invitations` (보낸 대기 초대), `received` (받은 대기 초대), `myRole`, `canManage`, `canCreate`, `refresh()`, `create()`, `setActive()`, `update()`, `invite()`, `accept()`, `reject()`, `cancel()`, `removeMember()`, `updateMemberRole()`, `leave()`. 동작이 끝나면 목록을 다시 읽습니다.
+- 서버: `requireOrganizationMember(event, ['owner', 'admin'])` → `{ session, organizationId, role }` (활성 조직 없음 400, 권한 없음 403), `getOrganizationRole(userId, organizationId)`, `ensurePersonalOrganization(user)`.
+
 ### 컴포넌트 / layout / composable
 
 layer 의 컴포넌트 위치:
 
 - `app/components/app/App*.vue`: 화면 골격(header, footer, 패널, 사용자 메뉴, 액션 등). 이름은 파일 이름 그대로 `AppHeader`, `AppLeftPanel` …
-- `app/components/g/G*.vue`: 회사 공통 UI 단독 컴포넌트 (`GIconText`, `GHint`, `GBadge`, `GTime`, `GLoading`)
-- `app/components/g/block/*.vue`: `G*` 를 조합한 컴포넌트 (`GBlockHintText`, `GBlockSectionHeader`, `GBlockSection`, `GBlockSettingRow`, `GBlockConfirm`). 폴더 이름이 이름 앞에 붙음 (Nuxt 기본 규칙)
+- `app/components/g/G*.vue`: 회사 공통 UI 단독 컴포넌트 (`GIconText`, `GHint`, `GBadge`, `GTime`, `GLoading`, `GColorSwatchPicker`)
+- `app/components/g/block/*.vue`: `G*` 를 조합한 컴포넌트 (`GBlockHintText`, `GBlockSectionHeader`, `GBlockSection`, `GBlockSettingRow`, `GBlockConfirm`, `GBlockAppearance`, `GBlockOrganization`). 폴더 이름이 이름 앞에 붙음 (Nuxt 기본 규칙)
 
 앱에서 **같은 이름**의 컴포넌트를 만들면 덮어씁니다. 덮어쓰기는 경로가 아니라 이름으로 정해지므로 `app/components/AppLeftPanel.vue` 든 `app/components/app/AppLeftPanel.vue` 든 됩니다.
 
@@ -334,7 +427,7 @@ pnpm install    # postinstall: nuxt prepare .playground
 pnpm dev        # nuxt dev .playground (루트의 .env 사용)
 pnpm lint
 pnpm typecheck
-pnpm db:push    # .env 의 DATABASE_URL DB 에 로그인 테이블 생성
+pnpm db:push    # .env 의 DATABASE_URL DB 에 로그인 · 조직 테이블 생성 / 변경
 ```
 
 layer 의 기본 메뉴(`app/data/menus/*.json`)는 비어 있습니다. 앱에서 같은 이름의 파일로 채웁니다.

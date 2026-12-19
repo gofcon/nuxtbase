@@ -1,3 +1,5 @@
+type PanelMobileSize = 'xs' | 'sm' | 'md' | 'lg' | 'full'
+
 export default defineAppConfig({
   ui: {
     colors: {
@@ -69,7 +71,41 @@ export default defineAppConfig({
     // 로그인 페이지 경로
     loginPath: '/login',
     // 로그인 후 이동할 기본 경로 (로그인 전 페이지가 있으면 그 페이지로)
-    home: '/'
+    home: '/',
+    // 로그인 방법: google (GOOGLE_CLIENT_ID / SECRET 필요), email (이메일 · 비밀번호, 가입 포함)
+    providers: ['google'] as ('google' | 'email')[],
+    // /api/** 를 로그인 필수로 (서버 middleware). 세션 없는 웹훅 등은 publicApiRoutes 에
+    protectApi: false,
+    // 로그인 없이 부를 수 있는 API (protectApi 가 true 일 때). /api/auth/** 와 /api/_* 는 항상 공개
+    // - '/api/health': 이 경로만 / '/api/public/**': 아래 전부 / { path: '/api/hook', methods: ['POST'] }
+    publicApiRoutes: [] as (string | { path: string, methods?: string[] })[],
+    // 조직 · 멤버 (better-auth organization 플러그인)
+    organization: {
+      enabled: false,
+      // 한 사용자가 속할 수 있는 조직 수
+      limit: 3,
+      // 처음 로그인할 때 개인 조직을 만들고 활성 조직으로 지정 (조직이 하나도 없을 때만)
+      autoPersonalOrg: true,
+      // 개인 조직 이름 ({name}: 사용자 이름, 없으면 이메일 앞부분)
+      personalOrgName: '{name}의 공간'
+    }
+  },
+
+  // 개인 색 (사용자마다 하나, user.color). 화면 설정(GBlockAppearance)에서 고름
+  personalColor: {
+    enabled: true,
+    // 고르지 않은 사용자의 색
+    default: '#4f46e5',
+    // 고를 수 있는 색 (id 는 번역 키 nuxtbase.appearance.colors.<id>, 없으면 id 그대로 표시)
+    presets: [
+      { id: 'indigo', color: '#4f46e5' },
+      { id: 'orange', color: '#c2410c' },
+      { id: 'emerald', color: '#059669' },
+      { id: 'sky', color: '#0284c7' },
+      { id: 'violet', color: '#7c3aed' },
+      { id: 'rose', color: '#e11d48' },
+      { id: 'amber', color: '#b45309' }
+    ] as { id: string, color: string }[]
   },
 
   // 메뉴 데이터는 app/data/menus/*.json (useMenu). 경로 변경은 nuxt.config 의 menus 에서
@@ -93,14 +129,18 @@ export default defineAppConfig({
       defaultSize: 260,
       // sidebar 아이콘 모드 폭(48px)과 같게. 더 좁게 끌면 48px 에 붙고, 절반(24px) 아래로 가면 접힘
       minSize: 48,
-      maxSize: 420
+      maxSize: 420,
+      // 모바일(lg 미만)에서 slideover 로 열 때 폭: xs(20rem, 기본) | sm | md | lg | full
+      // 페이지마다: definePageMeta({ panels: { left: { mobileSize: 'md' } } })
+      mobileSize: 'xs' as PanelMobileSize
     },
     right: {
       enabled: true,
       sizeUnit: 'px' as 'px' | '%',
       defaultSize: 300,
       minSize: 20,
-      maxSize: 480
+      maxSize: 480,
+      mobileSize: 'xs' as PanelMobileSize
     },
     // workspace layout 의 하단 패널 (크기 = 높이)
     bottom: {
