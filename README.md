@@ -355,7 +355,9 @@ export default defineNitroPlugin(() => {
 - `plugins` · `trustedOrigins` 는 이어 붙이고, `user.additionalFields` 는 합치고, `databaseHooks` 는 layer 것 다음에 차례로 실행합니다. 나머지 값은 앱 값이 이깁니다. `database` 를 주면 layer 의 drizzle 연결 대신 그것을 씁니다.
 - `ready`: better-auth 는 스키마 검사 실패를 프로세스가 끝날 때까지 기억합니다. 앱이 열을 더하는 일은 `ready` 에서 하면 세션 조회보다 먼저 끝납니다.
 
-**DB 테이블** (`server/database/schema.ts`): better-auth 가 쓰는 테이블은 better-auth 기본 열 이름(camelCase: `emailVerified`, `userId`, `createdAt` …)을 씁니다. 앱이 만드는 테이블은 snake_case 로 구분합니다. 테이블을 만들거나 바꾸려면 `pnpm db:push` (`.env` 의 `DATABASE_URL` DB 에 반영).
+**DB 테이블** (`server/database/schema.ts`): better-auth 가 쓰는 테이블은 better-auth 기본 열 이름(camelCase: `emailVerified`, `userId`, `createdAt` …)을 씁니다. 앱이 만드는 테이블은 snake_case 로 구분합니다. 테이블을 만들거나 바꾸려면 `pnpm db:push` (`.env` 의 `DATABASE_URL` DB 에 반영). 자주 찾는 열(`userId`, `organizationId`, 초대 `email` 등)에는 인덱스가 있습니다. 로그인 · 조직 조회는 테이블 관계(`relations`)로 묶어 쿼리 수를 줄입니다 (`advanced.database.joins`). `defineNuxtbaseAuth({ database })` 로 앱의 DB 연결을 쓰면 이 옵션은 앱이 직접 켭니다.
+
+**배포 빌드**: libsql 네이티브 모듈은 빌드하는 컴퓨터의 OS 용만 들어갑니다 (`modules/libsql-native.ts`). 빌드한 곳과 같은 OS 에서 실행하세요.
 
 ### 화면 설정 · 개인 색
 
@@ -399,7 +401,7 @@ export default defineNitroPlugin(() => {
 - 활성 조직에서 나가거나 내보내지면 남은 첫 조직으로 바뀝니다.
 - 초대는 기본으로 메일을 보내지 않습니다. 초대받은 이메일로 로그인하면 "받은 초대" 에 나타납니다. 메일을 보내려면 `defineNuxtbaseAuth({ organization: { sendInvitationEmail: async ({ email, id, organization }) => { … } } })` 처럼 organization 플러그인 옵션을 넘깁니다.
 - `autoPersonalOrg`: 처음 로그인할 때 조직이 하나도 없으면 개인 조직(`metadata.isDefault`)을 만들고 활성 조직으로 지정합니다. 같은 사용자는 항상 같은 id 라 두 번 만들어지지 않습니다.
-- `useOrganization()` → `organizations`, `active`, `members`, `invitations` (보낸 대기 초대), `received` (받은 대기 초대), `myRole`, `canManage`, `canCreate`, `refresh()`, `create()`, `setActive()`, `update()`, `invite()`, `accept()`, `reject()`, `cancel()`, `removeMember()`, `updateMemberRole()`, `leave()`. 동작이 끝나면 목록을 다시 읽습니다.
+- `useOrganization()` → `organizations`, `active`, `members`, `invitations` (보낸 대기 초대), `received` (받은 대기 초대), `myRole`, `canManage`, `canCreate`, `load()` (아직 읽지 않았을 때만), `refresh()`, `create()`, `setActive()`, `update()`, `invite()`, `accept()`, `reject()`, `cancel()`, `removeMember()`, `updateMemberRole()`, `leave()`. 동작이 끝나면 목록을 다시 읽습니다.
 - 서버: `requireOrganizationMember(event, ['owner', 'admin'])` → `{ session, organizationId, role }` (활성 조직 없음 400, 권한 없음 403), `getOrganizationRole(userId, organizationId)`, `ensurePersonalOrganization(user)`.
 
 ### 컴포넌트 / layout / composable

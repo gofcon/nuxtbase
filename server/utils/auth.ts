@@ -165,7 +165,12 @@ function createAuth() {
 
   const options = extensions.reduce(mergeOptions, base)
   // 앱이 database 를 주지 않았을 때만 layer 의 drizzle 연결을 만듦
-  options.database ??= drizzleAdapter(useDB(), { provider: 'sqlite', schema })
+  if (!options.database) {
+    options.database = drizzleAdapter(useDB(), { provider: 'sqlite', schema })
+    // 관련 테이블(세션 + 사용자, 조직 + 멤버 + 초대)을 쿼리 하나로 읽음 (schema.ts 의 relations).
+    // 끄면 쿼리를 차례로 여러 번 보내서 원격 DB(Turso)에서 왕복 시간만큼 느려짐
+    options.advanced = { ...options.advanced, database: { joins: true, ...options.advanced?.database } }
+  }
   return betterAuth(options)
 }
 

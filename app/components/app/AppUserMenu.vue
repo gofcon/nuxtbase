@@ -47,7 +47,7 @@ const menuItems = computed<DropdownMenuItem[][]>(() => [
 
 // 메뉴를 처음 열 때 조직 목록을 읽음
 function onOpen(open: boolean) {
-  if (open && org.enabled.value && !org.loaded.value) org.refresh().catch(() => {})
+  if (open) org.load().catch(() => {})
 }
 </script>
 

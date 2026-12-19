@@ -50,8 +50,16 @@ const roleBadges = defineBadgeMap({
   member: { label: 'nuxtbase.organization.roles.member', color: 'neutral', variant: 'subtle' }
 })
 
-onMounted(() => {
-  if (!org.loaded.value) org.refresh().catch(err => notify.fromError(err))
+// 첫 읽기가 끝날 때까지 로딩 표시 (서버 렌더 때부터. 안 그러면 '조직 없음' 이 잠깐 보임)
+const pending = ref(org.enabled.value && !org.loaded.value)
+onMounted(async () => {
+  try {
+    await org.load()
+  } catch (err) {
+    notify.fromError(err)
+  } finally {
+    pending.value = false
+  }
 })
 
 /** 동작 실행: 성공하면 success 문구, 실패하면 오류 알림 */
@@ -162,7 +170,7 @@ async function submitInvite() {
     :actions="headerActions"
     :ui="{ ...ui, body: ['flex flex-col gap-6', ui?.body].filter(Boolean).join(' ') }"
   >
-    <GLoading v-if="!org.loaded.value && org.loading.value" />
+    <GLoading v-if="pending" />
 
     <template v-else>
       <!-- 받은 초대 -->

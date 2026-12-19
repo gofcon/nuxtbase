@@ -37,6 +37,9 @@ interface OrganizationState {
   received: OrganizationInvitation[]
 }
 
+// 첫 읽기 (브라우저에서만 씀). 메뉴와 설정 화면이 동시에 불러도 한 번만
+let loadRequest: Promise<void> | undefined
+
 /** better-auth client 응답 { data, error } → data (error 면 throw) */
 async function unwrap<T>(request: Promise<{ data: T | null, error: { message?: string, code?: string, status?: number } | null }>): Promise<T> {
   const { data, error } = await request
@@ -59,6 +62,7 @@ export function isPersonalOrganization(org?: Pick<OrganizationItem, 'metadata'> 
 
 /**
  * 조직 · 멤버 (app.config auth.organization.enabled 가 true 일 때)
+ * - load(): 아직 읽지 않았을 때만 refresh
  * - refresh(): 내 조직 목록 · 활성 조직(멤버 · 보낸 초대) · 받은 초대를 한 번에 읽음 (브라우저에서)
  * - 동작은 better-auth 조직 API 를 그대로 부르고, 끝나면 refresh
  * - 역할: owner (모두) · admin (초대 · 멤버 내보내기) · member (보기만)
@@ -89,7 +93,17 @@ export function useOrganization() {
     return !limit || organizations.value.length < limit
   })
 
-  async function refresh() {
+  /** 아직 읽지 않았으면 읽음 (이미 읽었으면 그대로, 읽는 중이면 그 요청을 같이 기다림) */
+  async function load() {
+    if (loaded.value) return
+    loadRequest ??= refresh().finally(() => {
+      loadRequest = undefined
+    })
+    return loadRequest
+  }
+
+  /** 다시 읽음 (withSession: 로그인 세션도 함께 다시 읽음) */
+  async function refresh(withSession = false) {
     if (!enabled.value || !user.value) return
     loading.value = true
     try {
@@ -99,7 +113,8 @@ export function useOrganization() {
         unwrap(org.list()),
         unwrap(org.getFullOrganization()).catch(() => null),
         // 이메일 인증을 안 한 계정은 better-auth 가 받은 초대를 막음 (403) → 요청하지 않음
-        user.value.emailVerified ? unwrap(org.listUserInvitations()).catch(() => []) : []
+        user.value.emailVerified ? unwrap(org.listUserInvitations()).catch(() => []) : [],
+        withSession ? fetchSession() : null
       ])
       // 활성 조직에서 나갔거나 내보내졌으면 남은 첫 조직으로
       let current = full
@@ -125,8 +140,7 @@ export function useOrganization() {
   /** 동작 후 목록을 다시 읽음 (activeChanged: 세션의 activeOrganizationId 도 다시 읽음) */
   async function run<T>(request: Promise<T>, activeChanged = false) {
     const result = await request
-    if (activeChanged) await fetchSession()
-    await refresh()
+    await refresh(activeChanged)
     return result
   }
 
@@ -190,6 +204,7 @@ export function useOrganization() {
     myRole,
     canManage,
     canCreate,
+    load,
     refresh,
     create,
     setActive,
